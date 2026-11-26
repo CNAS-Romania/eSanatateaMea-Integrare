@@ -1,0 +1,36 @@
+meta {
+  name: 04 Citire programare informativa
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/Appointment/{{informativeId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("informativeId")), "run 10 Informativ / 01 Raportare lot first");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200 with an ETag, without a grant on the doctor's Schedule", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("etag")).to.match(/^W\//);
+  });
+
+  test("the appointment is booked, under the clinic's own booking reference", function () {
+    expect(body.status).to.equal("booked");
+    expect(esm.bookingReferenceOf(body)).to.equal(bru.getVar("informativeReference"));
+  });
+}
+
+docs {
+  Programarea informativă raportată de aplicație se citește și fără acord pe Schedule-ul medicului, cât
+  timp aplicația este activă.
+}

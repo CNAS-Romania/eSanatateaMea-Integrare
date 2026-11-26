@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "eSM integrare furnizori",
+  "type": "collection",
+  "scripts": {
+    "moduleWhitelist": ["crypto", "fs", "path"],
+    "filesystemAccess": {
+      "allow": true
+    }
+  },
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

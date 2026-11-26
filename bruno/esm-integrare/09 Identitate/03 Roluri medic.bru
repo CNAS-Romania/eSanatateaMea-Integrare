@@ -1,0 +1,49 @@
+meta {
+  name: 03 Roluri medic
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{api}}/PractitionerRole?practitioner=Practitioner/{{practitionerId}}
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const roles = esm.entries(esm.read(res).body).filter((item) => item.resourceType === "PractitionerRole");
+  const locationRef = "Location/" + bru.getEnvVar("locationId");
+  const coversWorkPoint = (role) => role.active && (role.location || []).some((item) => item.reference === locationRef);
+  const role = roles.find(coversWorkPoint) || roles.find((item) => item.active);
+  if (role) {
+    bru.setVar("practitionerRoleId", role.id);
+    bru.setVar("agencyId", String((role.organization || {}).reference || "").replace("Organization/", ""));
+  }
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const roles = esm.entries(esm.read(res).body).filter((item) => item.resourceType === "PractitionerRole");
+  const locationRef = "Location/" + bru.getEnvVar("locationId");
+  const coversWorkPoint = (role) => role.active && (role.location || []).some((item) => item.reference === locationRef);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("every role belongs to the practitioner", function () {
+    expect(roles.length).to.be.above(0);
+    roles.forEach((role) => expect(role.practitioner.reference)
+      .to.equal("Practitioner/" + bru.getEnvVar("practitionerId")));
+  });
+
+  test("an active role covers the work point in the environment", function () {
+    expect(roles.filter(coversWorkPoint).length).to.be.above(0);
+  });
+}
+
+docs {
+  Rolurile medicului la agenții. Un rol încheiat are `active` = false și `period.end`. Salvează
+  `practitionerRoleId` și `agencyId` de la rolul activ care acoperă punctul de lucru din mediu.
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 05 Sloturi fara schedule 400
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/Slot?status=free
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is schedule-required", function () {
+    expect(errorCode).to.equal("schedule-required");
+  });
+}
+
+docs {
+  Căutarea de sloturi cere `schedule` sau `schedule.actor`.
+}

@@ -1,0 +1,35 @@
+meta {
+  name: 03 Schedule
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{api}}/Schedule/{{scheduleId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+  const actors = (body.actor || []).map((actor) => actor.reference);
+  const services = (body.serviceType || []).flatMap((type) => (type.coding || []).map((coding) => coding.code));
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("actor has the room used in the slotKey and the practitioner", function () {
+    expect(actors).to.include("Location/" + bru.getEnvVar("locationId"));
+    expect(actors).to.include("Practitioner/" + bru.getEnvVar("practitionerId"));
+  });
+
+  test("serviceType has the service the window publishes", function () {
+    expect(services).to.include(bru.getEnvVar("serviceId"));
+  });
+}
+
+docs {
+  Din Schedule, aplicația ia id-ul sălii (`actor`, `Location/{id}`), care intră în `slotKey`, și
+  serviciile (`serviceType`), pe care le publică în fereastră.
+}

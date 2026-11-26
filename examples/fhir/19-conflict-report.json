@@ -1,0 +1,41 @@
+{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "total": 1,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8080/api/fhir/v1/$m2-conflict-report?since=2026-11-10T08:00:00Z"
+  } ],
+  "entry": [ {
+    "fullUrl": "urn:uuid:ae7f36a0-e3ed-4306-b406-a9c678dca48b",
+    "resource": {
+      "resourceType": "OperationOutcome",
+      "id": "ae7f36a0-e3ed-4306-b406-a9c678dca48b",
+      "extension": [ {
+        "url": "urn:esm:ext:losing-booking-reference",
+        "valueString": "clinica-exemplu.CLEX-01M6GV0000000000000000002"
+      }, {
+        "url": "urn:esm:ext:slot-key",
+        "valueString": "7aa8c0d7b9875258adc468a3c95eeaee"
+      }, {
+        "url": "urn:esm:ext:replay-received-at",
+        "valueInstant": "2026-11-10T08:47:00Z"
+      } ],
+      "issue": [ {
+        "extension": [ {
+          "url": "urn:esm:error-code",
+          "valueString": "slot-taken"
+        }, {
+          "url": "urn:esm:winning-booking-reference",
+          "valueString": "clinica-exemplu.CLEX-01M6GV0000000000000000001"
+        } ],
+        "severity": "error",
+        "code": "conflict",
+        "diagnostics": "The replay of clinica-exemplu.CLEX-01M6GV0000000000000000002 lost the slot to clinica-exemplu.CLEX-01M6GV0000000000000000001; the patient needs a new appointment."
+      } ]
+    },
+    "search": {
+      "mode": "match"
+    }
+  } ]
+}

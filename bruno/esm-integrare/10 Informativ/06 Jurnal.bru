@@ -1,0 +1,32 @@
+meta {
+  name: 06 Jurnal
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{api}}/events?_count=100
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("informativeId")), "run 10 Informativ / 01 Raportare lot first");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200 with a history Bundle", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(body.type).to.equal("history");
+  });
+}
+
+docs {
+  Jurnalul de la cel mai vechi eveniment păstrat. Evenimentele programărilor informative proprii vin și
+  fără acord pe Schedule-ul medicului. Jurnalul are și evenimente mai vechi, deci programarea din `01`
+  poate fi pe o pagină următoare.
+}

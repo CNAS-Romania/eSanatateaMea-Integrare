@@ -1,0 +1,31 @@
+meta {
+  name: 04 Hold pe cheie necunoscuta 409
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{api}}/Slot/00000000000000000000000000000000/$hold
+  body: none
+  auth: inherit
+}
+
+headers {
+  Idempotency-Key: {{idemKey}}
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("error code is window-inactive", function () {
+    expect(errorCode).to.equal("window-inactive");
+  });
+}
+
+docs {
+  Pentru o cheie a slotului (`slotKey`) fără fereastră activă, eSM refuză hold-ul.
+}

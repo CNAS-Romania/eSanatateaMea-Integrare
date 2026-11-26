@@ -1,0 +1,46 @@
+meta {
+  name: 05 Agentie dupa id
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/Organization/{{agencyId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("agencyId")), "run 03 Roluri medic first");
+}
+
+script:post-response {
+  const resource = require("./lib/esm.js").read(res).body;
+  const furnizorCodes = (resource.identifier || [])
+    .filter((item) => item.system === "urn:esm:business:agency-furnizor-code")
+    .map((item) => item.value);
+  if (furnizorCodes.length > 0) bru.setVar("furnizorCode", furnizorCodes[0]);
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const resource = esm.read(res).body;
+  const furnizorCodes = (resource.identifier || [])
+    .filter((item) => item.system === "urn:esm:business:agency-furnizor-code")
+    .map((item) => item.value);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the agency of the role, with a furnizor code", function () {
+    expect(resource.resourceType).to.equal("Organization");
+    expect(resource.id).to.equal(bru.getVar("agencyId"));
+    expect(furnizorCodes.length).to.equal(1);
+  });
+}
+
+docs {
+  Agenția rolului. Codul de furnizor și CUI-ul sunt identificatorii ei. Salvează `furnizorCode`.
+}

@@ -1,0 +1,12 @@
+{
+  "resourceType": "OperationOutcome",
+  "issue": [ {
+    "severity": "information",
+    "code": "informational",
+    "diagnostics": "The bookable window is retracted; no further holds will be accepted inside it."
+  }, {
+    "severity": "warning",
+    "code": "informational",
+    "diagnostics": "3 confirmed appointment(s) inside the window remain booked; cancelling them is a separate, explicit flow."
+  } ]
+}

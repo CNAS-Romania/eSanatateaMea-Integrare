@@ -1,0 +1,58 @@
+meta {
+  name: 04 Creare cu referinta folosita 409
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{api}}/Appointment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "extension": [
+      { "url": "urn:esm:ext:hold-id", "valueString": "{{reusedHoldId}}" }
+    ],
+    "identifier": [
+      { "system": "urn:esm:booking-reference", "value": "{{offlineReference}}" }
+    ],
+    "status": "booked",
+    "serviceType": [ { "text": "{{serviceName}}" } ],
+    "start": "{{slotStart3}}",
+    "end": "{{slotEnd3}}",
+    "slot": [ { "reference": "Slot/{{slotKey3}}" } ],
+    "participant": [
+      { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("reusedHoldId")), "run 07 Mod offline / 03 Hold pentru referinta folosita first");
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("error code is booking-reference-used", function () {
+    expect(errorCode).to.equal("booking-reference-used");
+  });
+}
+
+docs {
+  Referința proprie de la pasul 02 este deja folosită, iar eSM refuză o programare nouă cu aceeași
+  referință. Hold-ul de la pasul 03 expiră după 5 minute.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 02 Schedule-uri acordate
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{api}}/Schedule?actor=Practitioner/{{practitionerId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const schedules = esm.entries(esm.read(res).body);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the granted Schedule is in the answer", function () {
+    expect(schedules.map((schedule) => schedule.id)).to.include(bru.getEnvVar("scheduleId"));
+  });
+}
+
+docs {
+  Doar Schedule-urile acordate aplicației. Fără `actor`, cererea le întoarce pe toate.
+}

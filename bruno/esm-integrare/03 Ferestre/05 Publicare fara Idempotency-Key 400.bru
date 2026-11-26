@@ -1,0 +1,52 @@
+meta {
+  name: 05 Publicare fara Idempotency-Key 400
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{api}}/Slot/{{windowKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+}
+
+body:json {
+  {
+    "resourceType": "Slot",
+    "extension": [
+      { "url": "urn:esm:ext:services", "valueString": "{{serviceId}}" }
+    ],
+    "schedule": { "reference": "Schedule/{{scheduleId}}" },
+    "status": "free",
+    "start": "{{windowStart}}",
+    "end": "{{windowEnd}}"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const published = esm.testWindow(bru, "10:00", "12:00");
+  bru.setVar("windowKey", published.key);
+  bru.setVar("windowStart", published.start);
+  bru.setVar("windowEnd", published.end);
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is idempotency-key-required", function () {
+    expect(errorCode).to.equal("idempotency-key-required");
+  });
+}
+
+docs {
+  Orice scriere, în afară de retragere, cere `Idempotency-Key`.
+}

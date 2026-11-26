@@ -1,0 +1,53 @@
+meta {
+  name: 03 Fereastra in afara orarului 422
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{api}}/Slot/{{lateWindowKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Slot",
+    "extension": [
+      { "url": "urn:esm:ext:services", "valueString": "{{serviceId}}" }
+    ],
+    "schedule": { "reference": "Schedule/{{scheduleId}}" },
+    "status": "free",
+    "start": "{{lateWindowStart}}",
+    "end": "{{lateWindowEnd}}"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const late = esm.testWindow(bru, "21:00", "22:00");
+  bru.setVar("lateWindowKey", late.key);
+  bru.setVar("lateWindowStart", late.start);
+  bru.setVar("lateWindowEnd", late.end);
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code is window-invalid", function () {
+    expect(errorCode).to.equal("window-invalid");
+  });
+}
+
+docs {
+  21:00–22:00 este în afara orarului medicului. `diagnostics` descrie motivul, în engleză.
+}

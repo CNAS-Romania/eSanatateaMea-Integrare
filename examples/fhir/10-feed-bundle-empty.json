@@ -1,0 +1,12 @@
+{
+  "resourceType": "Bundle",
+  "type": "history",
+  "total": 0,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8080/api/fhir/v1/events?cursor=now"
+  }, {
+    "relation": "next",
+    "url": "http://localhost:8080/api/fhir/v1/events?cursor=MC5iYTcwMzMzYjFkNmM3NzliNzQzM2ZhZTYyMThiOGYyOA"
+  } ]
+}

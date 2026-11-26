@@ -1,0 +1,55 @@
+meta {
+  name: 02 Pagina urmatoare
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{feedNext}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("feedNext")), "run 06 Feed / 01 Pornire de la prezent first");
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  bru.setVar("feedNext", esm.linkOf(body, "next") || bru.getVar("feedNext"));
+  const appointmentEvent = (body.entry || []).find((entry) =>
+    String(esm.extensionValue(entry, "urn:esm:ext:event-type")).startsWith("appointment."));
+  bru.setVar("eventResourceUrl", appointmentEvent ? bru.getEnvVar("api") + "/" + appointmentEvent.request.url : "");
+  bru.setVar("eventBookingReference",
+    appointmentEvent ? esm.extensionValue(appointmentEvent, "urn:esm:ext:booking-reference") : "");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is a history Bundle with a next link", function () {
+    expect(body.type).to.equal("history");
+    expect(esm.linkOf(body, "next")).to.contain("cursor=");
+  });
+
+  test("every entry has an event id, a type and contract version v1, without a resource", function () {
+    (body.entry || []).forEach((entry) => {
+      expect(esm.extensionValue(entry, "urn:esm:ext:event-id")).to.be.a("string");
+      expect(esm.extensionValue(entry, "urn:esm:ext:event-type")).to.be.a("string");
+      expect(esm.extensionValue(entry, "urn:esm:ext:contract-version")).to.equal("v1");
+      expect(entry.resource).to.equal(undefined);
+    });
+  });
+}
+
+docs {
+  Citește lotul de după cursorul salvat. Lotul conține ce s-a întâmplat între timp pe Schedule-urile
+  acordate și poate fi gol.
+}

@@ -1,0 +1,11 @@
+{
+  "id": "slot-status",
+  "title": "Starea slotului",
+  "system": "http://hl7.org/fhir/slotstatus",
+  "usedIn": [ "Slot.status", "GET /Slot?status=" ],
+  "version": "1",
+  "values": [
+    { "code": "free", "display": "Liber", "status": "active", "since": "v1" },
+    { "code": "busy", "display": "Ocupat de o programare sau de un hold", "status": "active", "since": "v1" }
+  ]
+}

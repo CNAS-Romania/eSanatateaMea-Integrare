@@ -1,0 +1,41 @@
+{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "total": 1,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8080/api/fhir/v1/Practitioner?identifier=urn:esm:business:cod-parafa%7CA99001"
+  } ],
+  "entry": [ {
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Practitioner/c3000000-0000-4000-8000-000000000001",
+    "resource": {
+      "resourceType": "Practitioner",
+      "id": "c3000000-0000-4000-8000-000000000001",
+      "identifier": [ {
+        "system": "urn:esm:business:cod-parafa",
+        "value": "A99001"
+      }, {
+        "system": "urn:esm:business:cid",
+        "value": "CID-9900001"
+      }, {
+        "system": "urn:esm:internal:employee",
+        "value": "c3000000-0000-4000-8000-000000000001"
+      } ],
+      "active": true,
+      "name": [ {
+        "family": "Ionescu",
+        "given": [ "Andrei" ]
+      } ],
+      "qualification": [ {
+        "code": {
+          "coding": [ {
+            "system": "urn:esm:internal:medical-grade",
+            "code": "PRIMAR",
+            "display": "Medic primar"
+          } ],
+          "text": "Medic primar"
+        }
+      } ]
+    }
+  } ]
+}

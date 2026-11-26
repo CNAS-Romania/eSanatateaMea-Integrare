@@ -1,0 +1,59 @@
+meta {
+  name: 05 Neprezentare
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{api}}/Appointment/{{informativePastId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  If-Match: {{informativePastEtag}}
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "noshow"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (esm.skipUnless(bru, esm.isSet(bru.getEnvVar("informativePractitionerId")),
+    "fill in informativePractitionerId, informativeLocationId and informativeServiceName in the environment")) return;
+  const interval = esm.intervalOn(esm.recentWeekday(), bru.getEnvVar("informativeFrom"), 30);
+  const reference = esm.newLocalBookingReference(bru.getEnvVar("bookingReferencePrefix"));
+  const answer = await esm.reportInformative(bru, [esm.informativeEntry(bru, reference, interval)]);
+  const entry = (answer.entry || [])[0] || {};
+  if (esm.entryResult(entry) !== "201") {
+    throw new Error("Reporting the past appointment failed result=" + esm.entryResult(entry));
+  }
+  bru.setVar("informativePastId", entry.resource.id);
+  bru.setVar("informativePastEtag", entry.response.etag);
+  console.log("[INFORMATIVE][PREPARE] past appointment recorded start=" + interval.start);
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the appointment is marked noshow, with a new ETag", function () {
+    expect(body.status).to.equal("noshow");
+    expect(res.getHeader("etag")).to.not.equal(bru.getVar("informativePastEtag"));
+  });
+}
+
+docs {
+  Scriptul raportează întâi o programare din ultima zi lucrătoare, de la `informativeFrom`, care a
+  început deja. Apoi cererea o marchează `noshow`, cu `If-Match`. Prezența (`fulfilled` sau `noshow`) se
+  marchează doar pe programările informative proprii și doar după ce au început.
+}

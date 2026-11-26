@@ -1,0 +1,14 @@
+{
+  "id": "appointment-status",
+  "title": "Starea programării",
+  "system": "http://hl7.org/fhir/appointmentstatus",
+  "usedIn": [ "Appointment.status", "GET /Appointment?status=" ],
+  "version": "1",
+  "values": [
+    { "code": "proposed", "display": "Creată, încă neconfirmată", "status": "active", "since": "v1" },
+    { "code": "booked", "display": "Programare activă", "status": "active", "since": "v1" },
+    { "code": "cancelled", "display": "Anulată", "status": "active", "since": "v1" },
+    { "code": "fulfilled", "display": "Pacientul s-a prezentat", "status": "active", "since": "v1" },
+    { "code": "noshow", "display": "Pacientul nu s-a prezentat", "status": "active", "since": "v1" }
+  ]
+}

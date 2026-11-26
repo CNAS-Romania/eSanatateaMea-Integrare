@@ -1,0 +1,79 @@
+{
+  "resourceType": "Bundle",
+  "type": "history",
+  "total": 3,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8080/api/fhir/v1/events?cursor=MC5iYTcwMzMzYjFkNmM3NzliNzQzM2ZhZTYyMThiOGYyOA"
+  }, {
+    "relation": "next",
+    "url": "http://localhost:8080/api/fhir/v1/events?cursor=My4zZTQ1OThjMDgyYjVmZGQ2OTkzMGM2NDU2ZTc3ODM4Yw"
+  } ],
+  "entry": [ {
+    "extension": [ {
+      "url": "urn:esm:ext:event-id",
+      "valueString": "01M72A9K80DS5JZ7C861C661K9"
+    }, {
+      "url": "urn:esm:ext:event-type",
+      "valueString": "slot.published"
+    }, {
+      "url": "urn:esm:ext:contract-version",
+      "valueString": "v1"
+    } ],
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Slot/187fddfa29076bcc0a68f12b06a0e175",
+    "request": {
+      "method": "GET",
+      "url": "Slot/187fddfa29076bcc0a68f12b06a0e175"
+    },
+    "response": {
+      "status": "200",
+      "lastModified": "2026-11-10T08:48:17Z"
+    }
+  }, {
+    "extension": [ {
+      "url": "urn:esm:ext:event-id",
+      "valueString": "01M72A9KA9EF6A28NAKD0BTRJK"
+    }, {
+      "url": "urn:esm:ext:event-type",
+      "valueString": "appointment.created"
+    }, {
+      "url": "urn:esm:ext:contract-version",
+      "valueString": "v1"
+    }, {
+      "url": "urn:esm:ext:booking-reference",
+      "valueString": "BR-01M72A9KA9RQH4PCR9NQWHMBBB"
+    } ],
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Appointment/66b00e90-50d2-4abc-ac4f-87e6ed76da8c",
+    "request": {
+      "method": "GET",
+      "url": "Appointment/66b00e90-50d2-4abc-ac4f-87e6ed76da8c"
+    },
+    "response": {
+      "status": "200",
+      "lastModified": "2026-11-10T08:48:17Z"
+    }
+  }, {
+    "extension": [ {
+      "url": "urn:esm:ext:event-id",
+      "valueString": "01M72A9KBEF2VEW7VFSHFMMK8Y"
+    }, {
+      "url": "urn:esm:ext:event-type",
+      "valueString": "appointment.cancelled"
+    }, {
+      "url": "urn:esm:ext:contract-version",
+      "valueString": "v1"
+    }, {
+      "url": "urn:esm:ext:booking-reference",
+      "valueString": "BR-01M72A9KA9RQH4PCR9NQWHMBBB"
+    } ],
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Appointment/66b00e90-50d2-4abc-ac4f-87e6ed76da8c",
+    "request": {
+      "method": "GET",
+      "url": "Appointment/66b00e90-50d2-4abc-ac4f-87e6ed76da8c"
+    },
+    "response": {
+      "status": "200",
+      "lastModified": "2026-11-10T08:48:17Z"
+    }
+  } ]
+}

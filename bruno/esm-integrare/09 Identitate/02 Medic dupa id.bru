@@ -1,0 +1,37 @@
+meta {
+  name: 02 Medic dupa id
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{api}}/Practitioner/{{practitionerId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const resource = esm.read(res).body;
+  const codes = (resource.identifier || [])
+    .filter((item) => item.system === "urn:esm:business:cod-parafa")
+    .map((item) => item.value);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the practitioner in the environment, with its stamp code", function () {
+    expect(resource.resourceType).to.equal("Practitioner");
+    expect(resource.id).to.equal(bru.getEnvVar("practitionerId"));
+    expect(codes).to.include(bru.getEnvVar("codParafa"));
+  });
+
+  test("the practitioner has a name", function () {
+    expect(((resource.name || [])[0] || {}).family).to.be.a("string");
+  });
+}
+
+docs {
+  Medicul după id.
+}

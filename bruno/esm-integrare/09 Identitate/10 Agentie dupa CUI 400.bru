@@ -1,0 +1,27 @@
+meta {
+  name: 10 Agentie dupa CUI 400
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{api}}/Organization?identifier=urn:esm:business:cui%7CRO99999901
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is invalid-search-parameter", function () {
+    expect(errorCode).to.equal("invalid-search-parameter");
+  });
+}
+
+docs {
+  Agenția se caută doar după codul de furnizor.
+}

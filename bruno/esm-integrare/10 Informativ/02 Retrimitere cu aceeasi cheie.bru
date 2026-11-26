@@ -1,0 +1,65 @@
+meta {
+  name: 02 Retrimitere cu aceeasi cheie
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/Appointment/$informative
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{informativeKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "batch",
+    "entry": [
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "{{informativeReference}}" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeStart}}",
+          "end": "{{informativeEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("informativeId")), "run 10 Informativ / 01 Raportare lot first");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const entry = (esm.read(res).body.entry || [])[0] || {};
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is the original one: the same appointment, still 201 Created", function () {
+    expect(esm.entryResult(entry)).to.equal("201");
+    expect(entry.resource.id).to.equal(bru.getVar("informativeId"));
+  });
+}
+
+docs {
+  Același corp, cu aceeași cheie de idempotență: eSM nu înregistrează din nou programarea și întoarce
+  răspunsul de la prima trimitere. Așa reîncearcă aplicația un lot după un timeout.
+}

@@ -1,0 +1,41 @@
+meta {
+  name: 04 Rol dupa id
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/PractitionerRole/{{practitionerRoleId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("practitionerRoleId")), "run 03 Roluri medic first");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const role = esm.read(res).body;
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the role links the practitioner to the agency", function () {
+    expect(role.id).to.equal(bru.getVar("practitionerRoleId"));
+    expect(role.practitioner.reference).to.equal("Practitioner/" + bru.getEnvVar("practitionerId"));
+    expect(role.organization.reference).to.equal("Organization/" + bru.getVar("agencyId"));
+  });
+
+  test("the work point is both a Location and a HealthcareService of the role", function () {
+    const locationId = bru.getEnvVar("locationId");
+    expect((role.location || []).map((item) => item.reference)).to.include("Location/" + locationId);
+    expect((role.healthcareService || []).map((item) => item.reference)).to.include("HealthcareService/" + locationId);
+  });
+}
+
+docs {
+  Un singur rol, cu specialitățile, punctele de lucru și serviciile lui.
+}

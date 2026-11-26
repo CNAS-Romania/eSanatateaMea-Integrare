@@ -1,0 +1,29 @@
+{
+  "resourceType": "Appointment",
+  "extension": [ {
+    "url": "urn:esm:ext:hold-id",
+    "valueString": "H-01M72A7803WS80G5MQDZCJ6SKV"
+  } ],
+  "identifier": [ {
+    "system": "urn:esm:booking-reference",
+    "value": "clinica-exemplu.CLEX-01M6GV0000000000000000001"
+  } ],
+  "status": "booked",
+  "serviceType": [ {
+    "text": "Consultație cardiologie"
+  } ],
+  "start": "2026-11-16T10:00:00+02:00",
+  "end": "2026-11-16T10:30:00+02:00",
+  "slot": [ {
+    "reference": "Slot/7aa8c0d7b9875258adc468a3c95eeaee"
+  } ],
+  "participant": [ {
+    "actor": {
+      "identifier": {
+        "system": "urn:esm:patient-cid",
+        "value": "CID-1000001"
+      }
+    },
+    "status": "accepted"
+  } ]
+}

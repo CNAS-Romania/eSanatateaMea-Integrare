@@ -1,0 +1,22 @@
+{
+  "resourceType": "Slot",
+  "id": "187fddfa29076bcc0a68f12b06a0e175",
+  "identifier": [ {
+    "system": "urn:esm:slot-key",
+    "value": "187fddfa29076bcc0a68f12b06a0e175"
+  } ],
+  "serviceType": [ {
+    "coding": [ {
+      "system": "urn:esm:internal:service",
+      "code": "f6000000-0000-4000-8000-000000000001",
+      "display": "Consultație cardiologie"
+    } ],
+    "text": "Consultație cardiologie"
+  } ],
+  "schedule": {
+    "reference": "Schedule/e5000000-0000-4000-8000-000000000001"
+  },
+  "status": "free",
+  "start": "2026-11-16T10:00:00+02:00",
+  "end": "2026-11-16T12:00:00+02:00"
+}

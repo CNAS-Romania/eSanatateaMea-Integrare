@@ -1,0 +1,122 @@
+{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "total": 4,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8080/api/fhir/v1/Slot?schedule=e5000000-0000-4000-8000-000000000001&start=2026-11-16&status=free"
+  } ],
+  "entry": [ {
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Slot/7aa8c0d7b9875258adc468a3c95eeaee",
+    "resource": {
+      "resourceType": "Slot",
+      "id": "7aa8c0d7b9875258adc468a3c95eeaee",
+      "extension": [ {
+        "url": "urn:esm:ext:remaining-capacity",
+        "valueInteger": 1
+      } ],
+      "identifier": [ {
+        "system": "urn:esm:slot-key",
+        "value": "7aa8c0d7b9875258adc468a3c95eeaee"
+      } ],
+      "serviceType": [ {
+        "coding": [ {
+          "system": "urn:esm:internal:service",
+          "code": "f6000000-0000-4000-8000-000000000001",
+          "display": "Consultație cardiologie"
+        } ],
+        "text": "Consultație cardiologie"
+      } ],
+      "schedule": {
+        "reference": "Schedule/e5000000-0000-4000-8000-000000000001"
+      },
+      "status": "free",
+      "start": "2026-11-16T10:00:00+02:00",
+      "end": "2026-11-16T10:30:00+02:00"
+    }
+  }, {
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Slot/6ae42cdd7c5c53f3765f9bbb0a488463",
+    "resource": {
+      "resourceType": "Slot",
+      "id": "6ae42cdd7c5c53f3765f9bbb0a488463",
+      "extension": [ {
+        "url": "urn:esm:ext:remaining-capacity",
+        "valueInteger": 1
+      } ],
+      "identifier": [ {
+        "system": "urn:esm:slot-key",
+        "value": "6ae42cdd7c5c53f3765f9bbb0a488463"
+      } ],
+      "serviceType": [ {
+        "coding": [ {
+          "system": "urn:esm:internal:service",
+          "code": "f6000000-0000-4000-8000-000000000001",
+          "display": "Consultație cardiologie"
+        } ],
+        "text": "Consultație cardiologie"
+      } ],
+      "schedule": {
+        "reference": "Schedule/e5000000-0000-4000-8000-000000000001"
+      },
+      "status": "free",
+      "start": "2026-11-16T10:30:00+02:00",
+      "end": "2026-11-16T11:00:00+02:00"
+    }
+  }, {
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Slot/63c46869735bb8cc8379106ab653b64a",
+    "resource": {
+      "resourceType": "Slot",
+      "id": "63c46869735bb8cc8379106ab653b64a",
+      "extension": [ {
+        "url": "urn:esm:ext:remaining-capacity",
+        "valueInteger": 1
+      } ],
+      "identifier": [ {
+        "system": "urn:esm:slot-key",
+        "value": "63c46869735bb8cc8379106ab653b64a"
+      } ],
+      "serviceType": [ {
+        "coding": [ {
+          "system": "urn:esm:internal:service",
+          "code": "f6000000-0000-4000-8000-000000000001",
+          "display": "Consultație cardiologie"
+        } ],
+        "text": "Consultație cardiologie"
+      } ],
+      "schedule": {
+        "reference": "Schedule/e5000000-0000-4000-8000-000000000001"
+      },
+      "status": "free",
+      "start": "2026-11-16T11:00:00+02:00",
+      "end": "2026-11-16T11:30:00+02:00"
+    }
+  }, {
+    "fullUrl": "http://localhost:8080/api/fhir/v1/Slot/6a7fb21c3d54149a8619946442aa9270",
+    "resource": {
+      "resourceType": "Slot",
+      "id": "6a7fb21c3d54149a8619946442aa9270",
+      "extension": [ {
+        "url": "urn:esm:ext:remaining-capacity",
+        "valueInteger": 1
+      } ],
+      "identifier": [ {
+        "system": "urn:esm:slot-key",
+        "value": "6a7fb21c3d54149a8619946442aa9270"
+      } ],
+      "serviceType": [ {
+        "coding": [ {
+          "system": "urn:esm:internal:service",
+          "code": "f6000000-0000-4000-8000-000000000001",
+          "display": "Consultație cardiologie"
+        } ],
+        "text": "Consultație cardiologie"
+      } ],
+      "schedule": {
+        "reference": "Schedule/e5000000-0000-4000-8000-000000000001"
+      },
+      "status": "free",
+      "start": "2026-11-16T11:30:00+02:00",
+      "end": "2026-11-16T12:00:00+02:00"
+    }
+  } ]
+}

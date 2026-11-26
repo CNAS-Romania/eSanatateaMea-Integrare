@@ -1,0 +1,54 @@
+meta {
+  name: 01 Hold la replay
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/Slot/{{slotKey2}}/$hold
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: m2-hold-{{offlineReference}}-1
+}
+
+body:json {
+  {
+    "resourceType": "Parameters",
+    "parameter": [
+      { "name": "bookingReference", "valueString": "{{offlineReference}}" }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (esm.skipUnless(bru, esm.isSet(bru.getVar("slotKey2")), "run 02 Program si sloturi / 04 Sloturi libere first")) return;
+  bru.setVar("offlineReference", esm.newLocalBookingReference(bru.getEnvVar("bookingReferencePrefix")));
+  bru.setVar("reportSince", esm.isoSeconds(Date.now() - 3600000));
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  bru.setVar("offlineHoldId", esm.parameterValue(esm.read(res).body, "holdId") || "");
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the hold has an id", function () {
+    expect(bru.getVar("offlineHoldId")).to.be.a("string").and.not.equal("");
+  });
+}
+
+docs {
+  Referința proprie (`offlineReference`) este generată aici, ca în sistemul agenției la programarea
+  offline: prefixul aplicației din portalul eFurnizori (`bookingReferencePrefix`) și 26 de caractere ca
+  un ULID. Corpul are referința, ca un slot pierdut la blocare să apară în raportul de conflicte.
+  `Idempotency-Key` este derivat din ea, deci un replay întrerupt se reia fără dubluri.
+}

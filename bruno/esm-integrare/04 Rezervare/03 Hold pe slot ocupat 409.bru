@@ -1,0 +1,43 @@
+meta {
+  name: 03 Hold pe slot ocupat 409
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/Slot/{{slotKey}}/$hold
+  body: none
+  auth: inherit
+}
+
+headers {
+  Idempotency-Key: {{idemKey}}
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("appointmentId")), "run 04 Rezervare / 02 Creare programare first");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body, errorCode } = esm.read(res);
+
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("error code is slot-taken", function () {
+    expect(errorCode).to.equal("slot-taken");
+  });
+
+  test("the winner is the appointment just created", function () {
+    const issue = (body.issue || [])[0];
+    expect(esm.extensionValue(issue, "urn:esm:winning-booking-reference")).to.equal(bru.getVar("bookingReference"));
+  });
+}
+
+docs {
+  Slotul are deja programarea creată la pasul 02. Extensia `urn:esm:winning-booking-reference` are
+  referința ei.
+}

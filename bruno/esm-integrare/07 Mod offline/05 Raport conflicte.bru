@@ -1,0 +1,38 @@
+meta {
+  name: 05 Raport conflicte
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/$m2-conflict-report?since={{reportSince}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (!esm.isSet(bru.getVar("reportSince"))) bru.setVar("reportSince", esm.isoSeconds(Date.now() - 3600000));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is a searchset of OperationOutcome conflicts", function () {
+    expect(body.type).to.equal("searchset");
+    esm.entries(body).forEach((outcome) => {
+      expect(outcome.resourceType).to.equal("OperationOutcome");
+      expect(((outcome.issue || [])[0] || {}).code).to.equal("conflict");
+    });
+  });
+}
+
+docs {
+  Cererea citește conflictele din ultima oră (`since`). Raportul arată replay-urile refuzate pentru că
+  hold-ul fusese deja folosit. Un refuz primit la `$hold` nu apare aici; aplicația ține singură evidența lui.
+}

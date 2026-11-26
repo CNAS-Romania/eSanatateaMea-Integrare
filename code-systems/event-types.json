@@ -1,0 +1,16 @@
+{
+  "id": "event-types",
+  "title": "Tipurile de evenimente din feed",
+  "system": null,
+  "usedIn": [ "Bundle.entry.extension[urn:esm:ext:event-type]" ],
+  "version": "1",
+  "values": [
+    { "code": "appointment.created", "display": "Programare nouă", "status": "active", "since": "v1" },
+    { "code": "appointment.confirmed", "display": "Programare confirmată", "status": "active", "since": "v1" },
+    { "code": "appointment.cancelled", "display": "Programare anulată", "status": "active", "since": "v1" },
+    { "code": "appointment.rescheduled", "display": "Programare nouă după o reprogramare din eSM; înlocuiește programarea anulată", "status": "active", "since": "v1" },
+    { "code": "appointment.status-changed", "display": "Starea programării s-a schimbat", "status": "active", "since": "v1" },
+    { "code": "slot.published", "display": "Fereastră publicată", "status": "active", "since": "v1" },
+    { "code": "slot.retracted", "display": "Fereastră retrasă", "status": "active", "since": "v1" }
+  ]
+}

@@ -1,0 +1,616 @@
+<!doctype html>
+<html class="no-js" lang="ro" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Căutare" href="../search.html"><link rel="next" title="Sincronizarea cu eSM" href="sync.html"><link rel="prev" title="Ferestre și sloturi" href="windows-and-slots.html">
+
+    
+        <title>Programarea și anularea - eSM: integrare furnizori</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/esm-simulator-ui.css?v=f5a25871" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">eSM: integrare furnizori</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">eSM: integrare furnizori</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Căutare" name="q" aria-label="Căutare">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../onboarding.html">Înrolarea și autentificarea</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started.html">Primii pași</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Termeni</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../simulator.html">Simulatorul</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Ghiduri</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="windows-and-slots.html">Ferestre și sloturi</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Programarea și anularea</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sync.html">Sincronizarea cu eSM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="offline-mode.html">Modul offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="informative-sync.html">Programările informative</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Referință</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference.html">Referință</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="programarea-si-anularea">
+<span id="programarea-și-anularea"></span><h1>Programarea și anularea<a class="headerlink" href="#programarea-si-anularea" title="Link to this heading">#</a></h1>
+<p class="esm-scenario-link esm-open-scenario"><a href="../simulator.html#programarea" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p>O <a class="reference internal" href="../glossary.html#programare"><span class="std std-ref">programare</span></a> se face în doi pași: slotul ales se blochează, apoi programarea se creează în acel slot. Programarea se poate anula până la ora stabilită. O fereastră publicată este un interval din orarul medicului pe care aplicația l-a deschis pentru programări (<a class="reference internal" href="windows-and-slots.html"><span class="std std-doc">ferestre și sloturi</span></a>). Pașii sunt aceiași pentru orice programare pe care <a class="reference internal" href="../glossary.html#aplicatie"><span class="std std-ref">aplicația</span></a> o face prin eSM într-o fereastră publicată, inclusiv la recepție sau la telefon. O programare făcută direct în sistemul agenției se raportează ca <a class="reference internal" href="informative-sync.html"><span class="std std-doc">programare informativă</span></a>.</p>
+<p>La înrolare, aplicația trebuie să fi primit <a class="reference internal" href="../glossary.html#drepturi"><span class="std std-ref">dreptul</span></a> de a face programări pentru medicul respectiv. Slotul se alege dintr-o <a class="reference internal" href="windows-and-slots.html#sloturile-libere-dintr-o-zi"><span class="std std-ref">căutare de sloturi</span></a>.</p>
+<p>În Bruno: folderele <code class="docutils literal notranslate"><span class="pre">04</span> <span class="pre">Rezervare</span></code> și <code class="docutils literal notranslate"><span class="pre">05</span> <span class="pre">Anulare</span></code>.</p>
+<section id="exemplul-complet">
+<h2>Exemplul complet<a class="headerlink" href="#exemplul-complet" title="Link to this heading">#</a></h2>
+<section id="blocarea-slotului">
+<span id="1-blocarea-slotului"></span><h3>1. Blocarea slotului<a class="headerlink" href="#blocarea-slotului" title="Link to this heading">#</a></h3>
+<p class="esm-scenario-link"><a href="../simulator.html#hold-expirat" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p><a class="reference internal" href="../glossary.html#slot"><span class="std std-ref">Slotul</span></a> se blochează cu <code class="docutils literal notranslate"><span class="pre">$hold</span></code>. În adresă intră <a class="reference internal" href="../glossary.html#slotkey"><span class="std std-ref">cheia slotului</span></a> (<code class="docutils literal notranslate"><span class="pre">slotKey</span></code>), ID-ul primit din căutare. Rezultatul este un hold: slotul rămâne blocat pentru aplicație 5 minute. Cererea nu are corp. Aplicația pune în antetul <code class="docutils literal notranslate"><span class="pre">Idempotency-Key</span></code> o valoare nouă, de exemplu un UUID; după această <a class="reference internal" href="../glossary.html#cheia-de-idempotenta"><span class="std std-ref">cheie de idempotență</span></a>, eSM recunoaște o cerere repetată.</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">POST</span><span class="w"> </span><span class="nn">{base}/Slot/{slotKey}/$hold</span>
+<span class="na">Authorization</span><span class="o">:</span><span class="w"> </span><span class="s">Bearer {token}</span>
+<span class="na">Accept</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+<span class="na">Idempotency-Key</span><span class="o">:</span><span class="w"> </span><span class="s">{cheie-nouă}</span>
+</pre></div>
+</div>
+<p>eSM răspunde <code class="docutils literal notranslate"><span class="pre">200</span></code>, cu <code class="docutils literal notranslate"><span class="pre">holdId</span></code>, biletul de rezervare pentru creare, și cu <code class="docutils literal notranslate"><span class="pre">expiresAt</span></code>, momentul în care hold-ul expiră:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Parameters"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"parameter"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"holdId"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"valueString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"H-01M6GTNFYKAKSMPVKHAJQVJGY0"</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expiresAt"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"valueInstant"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-03T15:53:04+02:00"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Un hold nu se poate elibera înainte de expirare. Se cere deci abia după ce pacientul a ales ora, iar programarea se creează imediat după. Cât timp hold-ul este valabil, nimeni altcineva nu se poate programa în acel slot, iar slotul apare <code class="docutils literal notranslate"><span class="pre">busy</span></code> în toate căutările, inclusiv în cele ale aplicației care l-a blocat.</p>
+</section>
+<section id="crearea-programarii">
+<span id="2-crearea-programării"></span><h3>2. Crearea programării<a class="headerlink" href="#crearea-programarii" title="Link to this heading">#</a></h3>
+<p>Programarea se trimite cu <code class="docutils literal notranslate"><span class="pre">holdId</span></code> de la pasul 1, în extensia <code class="docutils literal notranslate"><span class="pre">urn:esm:ext:hold-id</span></code>. Crearea este altă operație decât blocarea, deci are altă cheie de idempotență.</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">POST</span><span class="w"> </span><span class="nn">{base}/Appointment</span>
+<span class="na">Authorization</span><span class="o">:</span><span class="w"> </span><span class="s">Bearer {token}</span>
+<span class="na">Content-Type</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+<span class="na">Accept</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+<span class="na">Idempotency-Key</span><span class="o">:</span><span class="w"> </span><span class="s">{altă-cheie-nouă}</span>
+</pre></div>
+</div>
+<p>Cererea din exemplu are acest corp:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Appointment"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"extension"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:ext:hold-id"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"valueString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"H-01M6GTNFYKAKSMPVKHAJQVJGY0"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"booked"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"serviceType"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Consultație cardiologie"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-09T10:30:00+02:00"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"end"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-09T11:00:00+02:00"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"slot"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"reference"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Slot/643a62581b48bdf0f5d5d9e1c8f17057"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"participant"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"actor"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"identifier"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:patient-cid"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CID-1000001"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accepted"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>eSM răspunde <code class="docutils literal notranslate"><span class="pre">201</span> <span class="pre">Created</span></code>, cu antetul <code class="docutils literal notranslate"><span class="pre">Location</span></code>, adresa programării create, și cu <code class="docutils literal notranslate"><span class="pre">ETag</span></code>, versiunea ei curentă:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">HTTP/1.1</span><span class="w"> </span><span class="m">201</span>
+<span class="na">Location</span><span class="o">:</span><span class="w"> </span><span class="s">/api/fhir/v1/Appointment/dffde5c7-f131-449a-a20b-a0a2c28a9887</span>
+<span class="na">ETag</span><span class="o">:</span><span class="w"> </span><span class="s">W/"1793713686132968"</span>
+<span class="na">Content-Type</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json;charset=UTF-8</span>
+</pre></div>
+</div>
+<p>Corpul răspunsului este programarea creată. Fragment din <a href="../../examples/fhir/06-appointment-create-response.json">06-appointment-create-response.json</a>.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Appointment"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dffde5c7-f131-449a-a20b-a0a2c28a9887"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"versionId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1793713686132968"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"lastUpdated"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-03T13:48:06.132968Z"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"identifier"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:booking-reference"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"BR-01M6GTNHKMS8BSVVG3A2PF7657"</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:internal:appointment"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dffde5c7-f131-449a-a20b-a0a2c28a9887"</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"booked"</span><span class="p">,</span>
+<span class="c">  …</span>
+</pre></div>
+</div>
+</section>
+<section id="citirea-versiunii-curente">
+<span id="3-citirea-versiunii-curente"></span><h3>3. Citirea versiunii curente<a class="headerlink" href="#citirea-versiunii-curente" title="Link to this heading">#</a></h3>
+<p>La anulare se trimite <a class="reference internal" href="../glossary.html#versiunea-etag-if-match"><span class="std std-ref">versiunea</span></a> curentă a programării, din antetul <code class="docutils literal notranslate"><span class="pre">ETag</span></code>. Dacă programarea s-a schimbat între timp, eSM răspunde la o anulare cu versiunea veche cu <code class="docutils literal notranslate"><span class="pre">412</span> <span class="pre">version-conflict</span></code>. Aplicația poate folosi <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul primit la creare; dacă programarea s-a putut schimba de atunci, o citește din nou după ID:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">GET</span><span class="w"> </span><span class="nn">{base}/Appointment/{id}</span>
+<span class="na">Authorization</span><span class="o">:</span><span class="w"> </span><span class="s">Bearer {token}</span>
+<span class="na">Accept</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+</pre></div>
+</div>
+<p>eSM răspunde <code class="docutils literal notranslate"><span class="pre">200</span></code>, cu programarea și antetul <code class="docutils literal notranslate"><span class="pre">ETag</span></code>:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">HTTP/1.1</span><span class="w"> </span><span class="m">200</span>
+<span class="na">ETag</span><span class="o">:</span><span class="w"> </span><span class="s">W/"1793713686132968"</span>
+<span class="na">Content-Type</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json;charset=UTF-8</span>
+</pre></div>
+</div>
+</section>
+<section id="anularea-programarii">
+<span id="4-anularea-programării"></span><h3>4. Anularea programării<a class="headerlink" href="#anularea-programarii" title="Link to this heading">#</a></h3>
+<p class="esm-scenario-link"><a href="../simulator.html#anularea" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p>Anularea se face cu <code class="docutils literal notranslate"><span class="pre">PATCH</span></code>. <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul se copiază în <code class="docutils literal notranslate"><span class="pre">If-Match</span></code>, iar cheia de idempotență este nouă:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">PATCH</span><span class="w"> </span><span class="nn">{base}/Appointment/{id}</span>
+<span class="na">Authorization</span><span class="o">:</span><span class="w"> </span><span class="s">Bearer {token}</span>
+<span class="na">Content-Type</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+<span class="na">Accept</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+<span class="na">If-Match</span><span class="o">:</span><span class="w"> </span><span class="s">{ETag}</span>
+<span class="na">Idempotency-Key</span><span class="o">:</span><span class="w"> </span><span class="s">{cheie-nouă}</span>
+</pre></div>
+</div>
+<p>Corpul are doar starea nouă și, opțional, motivul ca text liber:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Appointment"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cancelled"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cancelationReason"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pacientul a anulat telefonic"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>eSM răspunde <code class="docutils literal notranslate"><span class="pre">200</span> <span class="pre">OK</span></code>, cu programarea anulată și o versiune nouă:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">HTTP/1.1</span><span class="w"> </span><span class="m">200</span>
+<span class="na">ETag</span><span class="o">:</span><span class="w"> </span><span class="s">W/"1793713689579087"</span>
+<span class="na">Content-Type</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json;charset=UTF-8</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="continutul-cererilor">
+<span id="conținutul-cererilor"></span><h2>Conținutul cererilor<a class="headerlink" href="#continutul-cererilor" title="Link to this heading">#</a></h2>
+<p>La creare, eSM acceptă programarea doar dacă:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span></code> este <code class="docutils literal notranslate"><span class="pre">booked</span></code>;</p></li>
+<li><p>extensia <code class="docutils literal notranslate"><span class="pre">urn:esm:ext:hold-id</span></code> are <code class="docutils literal notranslate"><span class="pre">holdId</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slot</span></code> indică slotul blocat, ca <code class="docutils literal notranslate"><span class="pre">Slot/{slotKey}</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code> și <code class="docutils literal notranslate"><span class="pre">end</span></code> sunt cele ale slotului, cu decalajul față de UTC (offset), de exemplu <code class="docutils literal notranslate"><span class="pre">+02:00</span></code>;</p></li>
+<li><p>între participanți este exact un pacient, prin <a class="reference internal" href="../glossary.html#cid-ul-pacientului"><span class="std std-ref">CID-ul pacientului</span></a>, cu sistemul <code class="docutils literal notranslate"><span class="pre">urn:esm:patient-cid</span></code>.</p></li>
+</ul>
+<p>Medicul (<code class="docutils literal notranslate"><span class="pre">Practitioner/{id}</span></code>) și sala (<code class="docutils literal notranslate"><span class="pre">Location/{id}</span></code>) nu sunt obligatorii: eSM le completează din <a class="reference internal" href="../glossary.html#programul-medicului-schedule"><span class="std std-ref">programul medicului</span></a>. Serviciul se scrie ca text, în <code class="docutils literal notranslate"><span class="pre">serviceType.text</span></code>, în cel mult 255 de caractere; fără <code class="docutils literal notranslate"><span class="pre">text</span></code>, eSM folosește <code class="docutils literal notranslate"><span class="pre">display</span></code>-ul unui cod. La creare, eSM ignoră codurile de serviciu, iar un <code class="docutils literal notranslate"><span class="pre">serviceType</span></code> numai cu coduri, fără <code class="docutils literal notranslate"><span class="pre">text</span></code> și fără <code class="docutils literal notranslate"><span class="pre">display</span></code>, este refuzat cu <code class="docutils literal notranslate"><span class="pre">422</span> <span class="pre">profile-validation</span></code>. Câmpul <code class="docutils literal notranslate"><span class="pre">comment</span></code> este opțional.</p>
+<p><a class="reference internal" href="../glossary.html#referinta-programarii-booking-reference"><span class="std std-ref">Referința programării</span></a> o alocă eSM, deci nu se trimite. Fac excepție programările din <a class="reference internal" href="offline-mode.html"><span class="std std-doc">modul offline</span></a>, care au deja o referință proprie.</p>
+</section>
+<section id="datele-pastrate-de-aplicatie">
+<span id="datele-păstrate-de-aplicație"></span><h2>Datele păstrate de aplicație<a class="headerlink" href="#datele-pastrate-de-aplicatie" title="Link to this heading">#</a></h2>
+<p>Programarea este confirmată abia la <code class="docutils literal notranslate"><span class="pre">201</span></code>; aplicația confirmă programarea pacientului numai după acest răspuns. Din răspuns se păstrează referința programării (booking-reference), ID-ul și <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul. Referința este <code class="docutils literal notranslate"><span class="pre">identifier</span></code>-ul cu sistemul <code class="docutils literal notranslate"><span class="pre">urn:esm:booking-reference</span></code>, de forma <code class="docutils literal notranslate"><span class="pre">BR-…</span></code>, și este aceeași în sistemul <a class="reference internal" href="../glossary.html#agentie"><span class="std std-ref">agenției</span></a> și în eSM. Programările se leagă după referință, nu după <code class="docutils literal notranslate"><span class="pre">Appointment.id</span></code>: când pacientul mută programarea din aplicația eSM, programarea nouă are alt ID și aceeași referință (<a class="reference internal" href="sync.html#reprogramarea-din-esm"><span class="std std-ref">reprogramarea din eSM</span></a>). Tot după referință se găsește programarea în <a class="reference internal" href="../glossary.html#jurnalul-de-evenimente-feed"><span class="std std-ref">jurnalul de evenimente</span></a> sau într-o căutare:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="kr">GET</span><span class="w"> </span><span class="nn">{base}/Appointment?identifier=urn:esm:booking-reference%7C{referința}</span>
+<span class="na">Authorization</span><span class="o">:</span><span class="w"> </span><span class="s">Bearer {token}</span>
+<span class="na">Accept</span><span class="o">:</span><span class="w"> </span><span class="s">application/fhir+json</span>
+</pre></div>
+</div>
+<p>O programare anulată rămâne în eSM cu starea <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>, iar aplicația o păstrează ca anulată și în sistemul agenției.</p>
+</section>
+<section id="lipsa-raspunsului">
+<span id="lipsa-răspunsului"></span><h2>Lipsa răspunsului<a class="headerlink" href="#lipsa-raspunsului" title="Link to this heading">#</a></h2>
+<p class="esm-scenario-link"><a href="../simulator.html#idempotenta" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p>După un timeout sau o conexiune întreruptă, aplicația nu știe dacă cererea a ajuns la eSM. Cererea se repetă cu aceeași cheie de idempotență și cu același corp, octet cu octet. Dacă prima cerere a reușit, eSM trimite răspunsul ei și nu repetă operația. Cu o cheie nouă, cererea ar fi o operație nouă, așa că aplicația păstrează cheia veche până când află rezultatul. Regulile generale sunt în <a class="reference internal" href="../reference.html#idempotenta"><span class="std std-ref">Referință</span></a>.</p>
+<p>La o blocare repetată, eSM răspunde din nou <code class="docutils literal notranslate"><span class="pre">200</span></code>, cu același <code class="docutils literal notranslate"><span class="pre">holdId</span></code>; la o creare repetată, <code class="docutils literal notranslate"><span class="pre">201</span></code>, cu aceeași programare. Între timp, hold-ul poate expira, așa că înainte de creare aplicația verifică <code class="docutils literal notranslate"><span class="pre">expiresAt</span></code> și, dacă hold-ul a expirat, blochează din nou slotul, cu o cheie nouă. La o blocare repetată cu altă cheie, eSM răspunde <code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">slot-taken</span></code>: slotul este deja blocat de prima cerere. Dacă prima cerere încă rulează, eSM răspunde la cea repetată cu <code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">idempotency-in-progress</span></code>, iar <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code> arată după câte secunde se poate trimite din nou.</p>
+<p>Cât timp are cheia și corpul cererii, aplicația repetă cererea; eSM păstrează cheia 48 de ore. Dacă hold-ul a expirat și prima cerere nu a creat programarea, eSM răspunde la crearea repetată cu <code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">hold-expired</span></code>. Când aplicația nu mai are cheia sau au trecut cele 48 de ore, programarea se caută după programul medicului din slot (<code class="docutils literal notranslate"><span class="pre">Slot.schedule</span></code>) și după zi, cu <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">{base}/Appointment?schedule={id}&amp;date={zi}</span></code>. Ora și CID-ul pacientului arată dacă programarea a fost creată.</p>
+<p>La o anulare repetată cu aceeași cheie, eSM trimite, ca la creare, răspunsul primei cereri. Cu altă cheie și cu <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul de dinainte, eSM răspunde <code class="docutils literal notranslate"><span class="pre">412</span> <span class="pre">version-conflict</span></code> (<a class="reference internal" href="../reference.html#erori"><span class="std std-ref">formatul erorilor</span></a>). După un <code class="docutils literal notranslate"><span class="pre">412</span></code>, aplicația citește din nou programarea:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Starea citită</p></th>
+<th class="head"><p>Ce face aplicația</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cancelled</span></code></p></td>
+<td><p>Nimic: anularea a reușit</p></td>
+</tr>
+<tr class="row-odd"><td><p>Alta</p></td>
+<td><p>Verifică schimbarea și anulează din nou, cu noul <code class="docutils literal notranslate"><span class="pre">ETag</span></code> și o cheie nouă</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La o anulare cu <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul curent al unei programări deja anulate, eSM răspunde <code class="docutils literal notranslate"><span class="pre">200</span></code>, fără nicio modificare.</p>
+</section>
+<section id="cand-slotul-nu-mai-este-liber">
+<span id="când-slotul-nu-mai-este-liber"></span><h2>Când slotul nu mai este liber<a class="headerlink" href="#cand-slotul-nu-mai-este-liber" title="Link to this heading">#</a></h2>
+<p class="esm-scenario-link"><a href="../simulator.html#slot-ocupat" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p>Între căutare și blocare, slotul poate fi ocupat, de obicei de un pacient din aplicația eSM. La blocare, eSM răspunde atunci <code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">slot-taken</span></code>, cu codul erorii în extensia <code class="docutils literal notranslate"><span class="pre">urn:esm:error-code</span></code>. În exemplu, aplicația a cerut din nou un slot pe care tocmai îl programase:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OperationOutcome"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"issue"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"extension"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:error-code"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"valueString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"slot-taken"</span>
+<span class="w">    </span><span class="p">},</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:esm:winning-booking-reference"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"valueString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"BR-01M6GTNHKMS8BSVVG3A2PF7657"</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"error"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"processing"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"diagnostics"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The slot is no longer available."</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Extensia <code class="docutils literal notranslate"><span class="pre">urn:esm:winning-booking-reference</span></code> apare doar când slotul este ocupat de o programare a aplicației, ca aici. Programarea există deja, iar aplicația o citește după referința din extensie, fără să o creeze din nou. Fără extensie, slotul este ocupat de altcineva, de exemplu de un pacient din aplicația eSM: aplicația caută din nou sloturile și îi propune pacientului altă oră. La creare, același cod arată că hold-ul a fost deja folosit pentru o programare.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Răspunsul</p></th>
+<th class="head"><p>Cauza</p></th>
+<th class="head"><p>Ce face aplicația</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">hold-expired</span></code></p></td>
+<td><p>Hold-ul a expirat sau nu este al aplicației</p></td>
+<td><p>Blochează din nou slotul și creează programarea, de fiecare dată cu o cheie nouă</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">409</span> <span class="pre">window-inactive</span></code></p></td>
+<td><p>Fereastra a fost retrasă între timp</p></td>
+<td><p>Caută din nou sloturile</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="celelalte-erori">
+<h2>Celelalte erori<a class="headerlink" href="#celelalte-erori" title="Link to this heading">#</a></h2>
+<p>Erorile comune tuturor cererilor, inclusiv <code class="docutils literal notranslate"><span class="pre">403</span> <span class="pre">not-authorized-for-schedule</span></code>, sunt în <a class="reference internal" href="../reference.html#erori"><span class="std std-ref">Referință</span></a>.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operația</p></th>
+<th class="head"><p>Cod</p></th>
+<th class="head"><p>Ce s-a întâmplat</p></th>
+<th class="head"><p>Ce face aplicația</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Blocare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">not-found</span></code></p></td>
+<td><p>S-a trimis cheia ferestrei, nu cheia unui slot din ea</p></td>
+<td><p>Ia cheia din căutarea de sloturi</p></td>
+</tr>
+<tr class="row-odd"><td><p>Blocare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">422</span> <span class="pre">profile-validation</span></code></p></td>
+<td><p>Slotul a început deja</p></td>
+<td><p>Propune un slot viitor</p></td>
+</tr>
+<tr class="row-even"><td><p>Creare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">422</span> <span class="pre">profile-validation</span></code></p></td>
+<td><p>Corpul nu respectă regulile de mai sus, are mai multe <code class="docutils literal notranslate"><span class="pre">slot</span></code>, <code class="docutils literal notranslate"><span class="pre">start</span></code> și <code class="docutils literal notranslate"><span class="pre">end</span></code> nu sunt ale slotului blocat sau hold-ul aparține programului altui medic decât cel al slotului din câmpul <code class="docutils literal notranslate"><span class="pre">slot</span></code></p></td>
+<td><p>Trimite un singur <code class="docutils literal notranslate"><span class="pre">slot</span></code>, cel pentru care a cerut hold-ul, cu intervalul lui</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anulare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">400</span> <span class="pre">if-match-required</span></code></p></td>
+<td><p>Lipsește <code class="docutils literal notranslate"><span class="pre">If-Match</span></code> sau valoarea lui nu este o versiune</p></td>
+<td><p>Citește programarea și trimite <code class="docutils literal notranslate"><span class="pre">ETag</span></code>-ul ei</p></td>
+</tr>
+<tr class="row-even"><td><p>Anulare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">422</span> <span class="pre">invalid-transition</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">status</span></code> nu este <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>, ora de început a trecut sau programarea este deja <code class="docutils literal notranslate"><span class="pre">fulfilled</span></code> ori <code class="docutils literal notranslate"><span class="pre">noshow</span></code></p></td>
+<td><p>Dacă <code class="docutils literal notranslate"><span class="pre">status</span></code> nu era <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>, îl corectează; în celelalte cazuri, programarea nu se mai poate anula</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anulare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">not-found</span></code></p></td>
+<td><p>Nu există o programare cu acest ID</p></td>
+<td><p>O caută după referință</p></td>
+</tr>
+<tr class="row-even"><td><p>Anulare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">405</span> <span class="pre">method-not-allowed</span></code></p></td>
+<td><p>Cererea folosește <code class="docutils literal notranslate"><span class="pre">PUT</span></code></p></td>
+<td><p>Folosește <code class="docutils literal notranslate"><span class="pre">PATCH</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Anulare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">415</span> <span class="pre">unsupported-media-type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Content-Type</span></code> nu este <code class="docutils literal notranslate"><span class="pre">application/fhir+json</span></code></p></td>
+<td><p>Trimite corpul ca <code class="docutils literal notranslate"><span class="pre">application/fhir+json</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="mutarea-unei-programari">
+<span id="mutarea-unei-programări"></span><h2>Mutarea unei programări<a class="headerlink" href="#mutarea-unei-programari" title="Link to this heading">#</a></h2>
+<p class="esm-scenario-link"><a href="../simulator.html#mutarea" aria-label="Deschide scenariul în Simulator">Simulator</a></p><p>O programare se mută în doi pași: aplicația face programarea la noua oră, cu blocare și creare, apoi anulează programarea veche. În eSM, cele două programări nu sunt legate: programarea nouă are altă referință, iar legătura cu cea veche o păstrează aplicația. Prin API se anulează numai programările făcute de aplicație, deci o programare făcută de pacient în aplicația eSM nu se mută prin API.</p>
+<p>Când pacientul își mută din aplicația eSM o programare făcută de aplicație, eSM o anulează pe cea veche și creează una nouă, cu aceeași referință și legată de cea veche. În jurnal apar cele două evenimente; ce face aplicația cu ele este descris la <a class="reference internal" href="sync.html#reprogramarea-din-esm"><span class="std std-ref">reprogramarea din eSM</span></a>.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="sync.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Sincronizarea cu eSM</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="windows-and-slots.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Ferestre și sloturi</div>
+                
+              </div>
+            </a>
+        </div>
+
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Programarea și anularea</a><ul>
+<li><a class="reference internal" href="#exemplul-complet">Exemplul complet</a><ul>
+<li><a class="reference internal" href="#blocarea-slotului">1. Blocarea slotului</a></li>
+<li><a class="reference internal" href="#crearea-programarii">2. Crearea programării</a></li>
+<li><a class="reference internal" href="#citirea-versiunii-curente">3. Citirea versiunii curente</a></li>
+<li><a class="reference internal" href="#anularea-programarii">4. Anularea programării</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#continutul-cererilor">Conținutul cererilor</a></li>
+<li><a class="reference internal" href="#datele-pastrate-de-aplicatie">Datele păstrate de aplicație</a></li>
+<li><a class="reference internal" href="#lipsa-raspunsului">Lipsa răspunsului</a></li>
+<li><a class="reference internal" href="#cand-slotul-nu-mai-este-liber">Când slotul nu mai este liber</a></li>
+<li><a class="reference internal" href="#celelalte-erori">Celelalte erori</a></li>
+<li><a class="reference internal" href="#mutarea-unei-programari">Mutarea unei programări</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=670e2077"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=35a8b989"></script>
+    <script src="../_static/translations.js?v=055b6fdf"></script>
+    <script src="../_static/esm-simulator-shim.js?v=f35432ee"></script>
+    <script src="../_static/esm-simulator-ui.js?v=626b2707"></script>
+    </body>
+</html>

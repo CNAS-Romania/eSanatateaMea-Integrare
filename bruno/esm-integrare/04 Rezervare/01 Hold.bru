@@ -1,0 +1,43 @@
+meta {
+  name: 01 Hold
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/Slot/{{slotKey}}/$hold
+  body: none
+  auth: inherit
+}
+
+headers {
+  Idempotency-Key: {{idemKey}}
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("slotKey")), "run 02 Program si sloturi / 04 Sloturi libere first");
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  bru.setVar("holdId", esm.parameterValue(body, "holdId") || "");
+  bru.setVar("holdExpiresAt", esm.parameterValue(body, "expiresAt") || "");
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the hold has an id and expires in the future", function () {
+    expect(bru.getVar("holdId")).to.be.a("string").and.not.equal("");
+    expect(new Date(bru.getVar("holdExpiresAt")).getTime()).to.be.greaterThan(Date.now());
+  });
+}
+
+docs {
+  Blochează primul slot liber. Răspunsul este `Parameters` cu `holdId` și `expiresAt`. Cererea
+  `02 Creare programare` rulează înainte de `expiresAt`.
+}

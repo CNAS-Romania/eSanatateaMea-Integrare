@@ -1,0 +1,54 @@
+{
+  "resourceType": "Appointment",
+  "id": "913638a8-f041-40fc-96d1-f45f2ea0d501",
+  "meta": {
+    "versionId": "1794300420066000",
+    "lastUpdated": "2026-11-10T08:47:00.066Z"
+  },
+  "identifier": [ {
+    "system": "urn:esm:booking-reference",
+    "value": "BR-01M72A77Z2KYYWPGHRXHCRJ0HG"
+  }, {
+    "system": "urn:esm:internal:appointment",
+    "value": "913638a8-f041-40fc-96d1-f45f2ea0d501"
+  } ],
+  "status": "booked",
+  "serviceType": [ {
+    "text": "Consultație cardiologie"
+  } ],
+  "specialty": [ {
+    "coding": [ {
+      "system": "urn:esm:internal:specialty",
+      "code": "a7000000-0000-4000-8000-000000000001",
+      "display": "CARDIOLOGIE"
+    } ],
+    "text": "CARDIOLOGIE"
+  } ],
+  "start": "2026-11-16T10:30:00+02:00",
+  "end": "2026-11-16T11:00:00+02:00",
+  "minutesDuration": 30,
+  "slot": [ {
+    "reference": "Slot/6ae42cdd7c5c53f3765f9bbb0a488463"
+  } ],
+  "participant": [ {
+    "actor": {
+      "reference": "Practitioner/c3000000-0000-4000-8000-000000000001",
+      "display": "Dr. Andrei Ionescu"
+    },
+    "status": "accepted"
+  }, {
+    "actor": {
+      "reference": "Location/b2000000-0000-4000-8000-000000000001",
+      "display": "Cabinet Cardiologie 1"
+    },
+    "status": "accepted"
+  }, {
+    "actor": {
+      "identifier": {
+        "system": "urn:esm:patient-cid",
+        "value": "CID-1000001"
+      }
+    },
+    "status": "accepted"
+  } ]
+}

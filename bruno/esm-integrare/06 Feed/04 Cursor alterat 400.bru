@@ -1,0 +1,28 @@
+meta {
+  name: 04 Cursor alterat 400
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/events?cursor=bm90LWEtY3Vyc29y
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is invalid-cursor", function () {
+    expect(errorCode).to.equal("invalid-cursor");
+  });
+}
+
+docs {
+  Un cursor pe care eSM nu l-a emis pentru acest client. Aplicația copiază cursorul din legătura
+  `next`; nu îl construiește.
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 06 Raport cu since invalid 400
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{api}}/$m2-conflict-report?since=ieri
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is invalid-search-parameter", function () {
+    expect(errorCode).to.equal("invalid-search-parameter");
+  });
+}
+
+docs {
+  `since` este un instant cu fus orar, de exemplu `2026-10-26T00:00:00Z`.
+}

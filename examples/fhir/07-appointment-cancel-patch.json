@@ -1,0 +1,7 @@
+{
+  "resourceType": "Appointment",
+  "status": "cancelled",
+  "cancelationReason": {
+    "text": "Pacientul a anulat telefonic"
+  }
+}

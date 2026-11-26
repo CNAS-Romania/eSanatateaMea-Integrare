@@ -1,0 +1,27 @@
+meta {
+  name: 09 Medic fara identifier 400
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{api}}/Practitioner
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is invalid-search-parameter", function () {
+    expect(errorCode).to.equal("invalid-search-parameter");
+  });
+}
+
+docs {
+  Căutarea de medici cere `identifier`.
+}

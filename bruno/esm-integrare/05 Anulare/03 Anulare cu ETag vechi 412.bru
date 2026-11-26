@@ -1,0 +1,47 @@
+meta {
+  name: 03 Anulare cu ETag vechi 412
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{api}}/Appointment/{{appointmentId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  If-Match: {{etagBeforeCancel}}
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "cancelled",
+    "cancelationReason": { "text": "{{cancelReason}}" }
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("etagBeforeCancel")), "run 05 Anulare / 02 Anulare first");
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 412", function () {
+    expect(res.getStatus()).to.equal(412);
+  });
+
+  test("error code is version-conflict", function () {
+    expect(errorCode).to.equal("version-conflict");
+  });
+}
+
+docs {
+  `If-Match` are versiunea de dinainte de anulare. După un `412`, aplicația recitește programarea: dacă
+  este deja `cancelled`, anularea a reușit.
+}

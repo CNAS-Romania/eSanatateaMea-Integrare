@@ -1,0 +1,38 @@
+meta {
+  name: 01 Medic dupa parafa
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/Practitioner?identifier=urn:esm:business:cod-parafa%7C{{codParafa}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  const practitioners = esm.entries(body).filter((item) => item.resourceType === "Practitioner");
+  const resource = practitioners[0] || {};
+  const codes = (resource.identifier || [])
+    .filter((item) => item.system === "urn:esm:business:cod-parafa")
+    .map((item) => item.value);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("one practitioner, with the stamp code asked for", function () {
+    expect(practitioners.length).to.equal(1);
+    expect(codes).to.include(bru.getEnvVar("codParafa"));
+  });
+
+  test("the practitioner id is the one in the environment", function () {
+    expect(resource.id).to.equal(bru.getEnvVar("practitionerId"));
+  });
+}
+
+docs {
+  Singura căutare de medici: după codul de parafă, cu sistemul lui.
+}

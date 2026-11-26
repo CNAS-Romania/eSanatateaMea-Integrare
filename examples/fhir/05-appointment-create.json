@@ -1,0 +1,25 @@
+{
+  "resourceType": "Appointment",
+  "extension": [ {
+    "url": "urn:esm:ext:hold-id",
+    "valueString": "H-01M72A9K98GV058Y370QN78BDT"
+  } ],
+  "status": "booked",
+  "serviceType": [ {
+    "text": "Consultație cardiologie"
+  } ],
+  "start": "2026-11-16T10:30:00+02:00",
+  "end": "2026-11-16T11:00:00+02:00",
+  "slot": [ {
+    "reference": "Slot/6ae42cdd7c5c53f3765f9bbb0a488463"
+  } ],
+  "participant": [ {
+    "actor": {
+      "identifier": {
+        "system": "urn:esm:patient-cid",
+        "value": "CID-1000001"
+      }
+    },
+    "status": "accepted"
+  } ]
+}

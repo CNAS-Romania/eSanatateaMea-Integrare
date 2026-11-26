@@ -1,0 +1,39 @@
+meta {
+  name: 02 Retragere fereastra
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{api}}/Slot/{{retractedWindowKey}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const published = esm.testWindow(bru, "14:00", "15:00");
+  await esm.publishWindow(bru, published);
+  bru.setVar("retractedWindowKey", published.key);
+}
+
+tests {
+  const { body, errorCode } = require("./lib/esm.js").read(res);
+  const severities = (body.issue || []).map((issue) => issue.severity);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is informational, without an error code", function () {
+    expect(severities).to.include("information");
+    expect(severities).to.not.include("error");
+    expect(errorCode).to.equal(undefined);
+  });
+}
+
+docs {
+  Retrage o fereastră separată, 14:00–15:00, publicată de script înainte. Fereastra principală,
+  10:00–12:00, rămâne pentru programări. Retragerea nu cere `Idempotency-Key`; pentru o cheie a ferestrei
+  fără fereastră activă, eSM răspunde tot `200`.
+}

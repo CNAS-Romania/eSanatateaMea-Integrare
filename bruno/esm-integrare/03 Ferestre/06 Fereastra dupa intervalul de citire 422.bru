@@ -1,0 +1,55 @@
+meta {
+  name: 06 Fereastra dupa intervalul de citire 422
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{api}}/Slot/{{farWindowKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Slot",
+    "extension": [
+      { "url": "urn:esm:ext:services", "valueString": "{{serviceId}}" }
+    ],
+    "schedule": { "reference": "Schedule/{{scheduleId}}" },
+    "status": "free",
+    "start": "{{farWindowStart}}",
+    "end": "{{farWindowEnd}}"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const day = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000);
+  while (day.getUTCDay() !== 1) day.setUTCDate(day.getUTCDate() + 1);
+  const far = esm.testWindow({ getEnvVar: (name) => (name === "windowDay" ? day.toISOString().slice(0, 10) : bru.getEnvVar(name)) }, "10:00", "12:00");
+  bru.setVar("farWindowKey", far.key);
+  bru.setVar("farWindowStart", far.start);
+  bru.setVar("farWindowEnd", far.end);
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code is window-invalid", function () {
+    expect(errorCode).to.equal("window-invalid");
+  });
+}
+
+docs {
+  Fereastra începe la peste 400 de zile, după ultima zi a intervalului de citire, iar eSM o refuză.
+}

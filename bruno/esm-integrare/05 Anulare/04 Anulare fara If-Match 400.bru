@@ -1,0 +1,44 @@
+meta {
+  name: 04 Anulare fara If-Match 400
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{api}}/Appointment/{{appointmentId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "cancelled"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("appointmentId")), "run 04 Rezervare / 02 Creare programare first");
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is if-match-required", function () {
+    expect(errorCode).to.equal("if-match-required");
+  });
+}
+
+docs {
+  Anularea cere mereu `If-Match`, cu `ETag`-ul ultimei citiri.
+}

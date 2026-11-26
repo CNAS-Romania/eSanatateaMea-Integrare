@@ -1,0 +1,45 @@
+meta {
+  name: 01 Programari modificate
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/Appointment?_lastUpdated=ge{{pollSince}}&_count=1
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  bru.setVar("pollSince", esm.isoSeconds(Date.now() - 3600000));
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  bru.setVar("pollNext", esm.linkOf(esm.read(res).body, "next") || "");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is a searchset with a total", function () {
+    expect(body.type).to.equal("searchset");
+    expect(body.total).to.be.a("number");
+  });
+
+  test("with more results than one page, the next link carries a page-token", function () {
+    if (body.total <= 1) return;
+    expect(bru.getVar("pollNext")).to.contain("page-token=");
+  });
+}
+
+docs {
+  Programările modificate în ultima oră, câte una pe pagină, ca să se vadă paginarea. Momentul dat este
+  inclus în rezultat, deci ultima programare din citirea anterioară apare din nou.
+}

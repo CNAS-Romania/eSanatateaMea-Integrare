@@ -1,0 +1,54 @@
+meta {
+  name: 04 Fereastra suprapusa 422
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{api}}/Slot/{{overlapWindowKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Slot",
+    "extension": [
+      { "url": "urn:esm:ext:services", "valueString": "{{serviceId}}" }
+    ],
+    "schedule": { "reference": "Schedule/{{scheduleId}}" },
+    "status": "free",
+    "start": "{{overlapWindowStart}}",
+    "end": "{{overlapWindowEnd}}"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  await esm.publishWindow(bru, esm.testWindow(bru, "10:00", "12:00"));
+  const overlap = esm.testWindow(bru, "11:00", "13:00");
+  bru.setVar("overlapWindowKey", overlap.key);
+  bru.setVar("overlapWindowStart", overlap.start);
+  bru.setVar("overlapWindowEnd", overlap.end);
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code is window-overlap", function () {
+    expect(errorCode).to.equal("window-overlap");
+  });
+}
+
+docs {
+  11:00–13:00 se suprapune cu fereastra activă 10:00–12:00 a aceluiași Schedule.
+}

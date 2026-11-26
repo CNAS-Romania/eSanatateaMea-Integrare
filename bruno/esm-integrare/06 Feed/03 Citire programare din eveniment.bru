@@ -1,0 +1,34 @@
+meta {
+  name: 03 Citire programare din eveniment
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{eventResourceUrl}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("eventResourceUrl")), "the last feed batch had no appointment event");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the appointment has the booking-reference announced by the event", function () {
+    expect(esm.bookingReferenceOf(body)).to.equal(bru.getVar("eventBookingReference"));
+  });
+}
+
+docs {
+  Evenimentul nu conține programarea, ci adresa ei în `request.url`. Cererea citește programarea de la
+  acea adresă, cu drepturile pe care aplicația le are acum.
+}

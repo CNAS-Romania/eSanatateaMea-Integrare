@@ -1,0 +1,32 @@
+meta {
+  name: 02 Pagina urmatoare
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{pollNext}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("pollNext")), "the first page had no next link");
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the next page is a searchset", function () {
+    expect(body.type).to.equal("searchset");
+  });
+}
+
+docs {
+  Cererea urmează legătura `next` așa cum este, fără să o reconstruiască.
+}

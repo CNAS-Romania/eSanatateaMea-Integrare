@@ -1,0 +1,93 @@
+meta {
+  name: 07 Sloturi dupa serviciu
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{api}}/Slot?schedule={{scheduleId}}&start=ge{{serviceDay}}&service={{ecgServiceId}}&status=free
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const ecgServiceId = "f6000000-0000-4000-8000-000000000002";
+  const consultations = esm.testWindow(bru, "08:00", "09:00");
+  const ecgs = esm.testWindow(bru, "09:00", "10:00");
+  await esm.publishWindow(bru, consultations);
+  const { status, body } = await esm.send(bru, {
+    method: "PUT",
+    url: bru.getEnvVar("api") + "/Slot/" + ecgs.key,
+    headers: {
+      Authorization: "Bearer " + bru.getVar("token"),
+      Accept: "application/fhir+json",
+      "Content-Type": "application/fhir+json",
+      "Idempotency-Key": esm.newIdempotencyKey(),
+    },
+    data: JSON.stringify({
+      resourceType: "Slot",
+      id: ecgs.key,
+      extension: [{ url: "urn:esm:ext:services", valueString: ecgServiceId }],
+      schedule: { reference: "Schedule/" + bru.getEnvVar("scheduleId") },
+      status: "free",
+      start: ecgs.start,
+      end: ecgs.end,
+    }),
+  });
+  if (status !== 200 && status !== 201) {
+    throw new Error("Publishing the ECG window failed status=" + status + " code=" + esm.errorCodeOf(body));
+  }
+  bru.setVar("serviceDay", ecgs.day);
+  bru.setVar("ecgServiceId", ecgServiceId);
+  bru.setVar("consultationWindowStart", consultations.start);
+  bru.setVar("ecgWindowStart", ecgs.start);
+  bru.setVar("ecgWindowEnd", ecgs.end);
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const { status, body } = await esm.send(bru, {
+    method: "GET",
+    url: bru.getEnvVar("api") + "/Slot?schedule=" + bru.getEnvVar("scheduleId") + "&start="
+      + bru.getVar("serviceDay") + "&service=" + bru.getEnvVar("serviceId") + "&status=free",
+    headers: { Authorization: "Bearer " + bru.getVar("token"), Accept: "application/fhir+json" },
+  });
+  bru.setVar("consultationStatus", status);
+  bru.setVar("consultationStarts", JSON.stringify(esm.entries(body).map((slot) => new Date(slot.start).getTime())));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const ecgWindowStart = new Date(bru.getVar("ecgWindowStart")).getTime();
+  const ecgWindowEnd = new Date(bru.getVar("ecgWindowEnd")).getTime();
+  const quarter = 15 * 60 * 1000;
+
+  test("the ECG search over a week is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("it has the four 15-minute slots of the ECG window, and only them", function () {
+    const starts = esm.entries(esm.read(res).body).map((slot) => new Date(slot.start).getTime());
+    expect(starts).to.deep.equal([0, 1, 2, 3].map((i) => ecgWindowStart + i * quarter));
+  });
+
+  test("the consultation search on that day is 200", function () {
+    expect(Number(bru.getVar("consultationStatus"))).to.equal(200);
+  });
+
+  test("it has the consultation slots and none from the ECG window", function () {
+    const starts = JSON.parse(bru.getVar("consultationStarts"));
+    const consultationWindowStart = new Date(bru.getVar("consultationWindowStart")).getTime();
+    expect(starts).to.include(consultationWindowStart);
+    expect(starts).to.include(consultationWindowStart + 2 * quarter);
+    expect(starts.some((start) => start >= ecgWindowStart && start < ecgWindowEnd)).to.equal(false);
+  });
+}
+
+docs {
+  Scriptul publică în ziua de test două ferestre ale aceluiași medic: 08:00–09:00 cu consultația și
+  09:00–10:00 cu EKG. Căutarea cu `service` întoarce numai sloturile ferestrelor care au acel serviciu,
+  în aceeași zi și cu `start=ge` pe mai multe zile. Cererea caută EKG cu `start=ge`, iar scriptul de după
+  răspuns caută consultația în acea zi.
+}

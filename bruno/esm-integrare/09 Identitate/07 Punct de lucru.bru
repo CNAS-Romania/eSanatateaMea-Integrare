@@ -1,0 +1,35 @@
+meta {
+  name: 07 Punct de lucru
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{api}}/Location/{{locationId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const location = esm.read(res).body;
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the work point in the environment", function () {
+    expect(location.resourceType).to.equal("Location");
+    expect(location.id).to.equal(bru.getEnvVar("locationId"));
+  });
+
+  test("the work point is managed by the agency of the role", function () {
+    const agencyId = bru.getVar("agencyId");
+    if (!esm.isSet(agencyId)) return;
+    expect((location.managingOrganization || {}).reference).to.equal("Organization/" + agencyId);
+  });
+}
+
+docs {
+  Punctul de lucru. Punctul de lucru nu are adresă; adresa este la agenția din `managingOrganization`.
+}

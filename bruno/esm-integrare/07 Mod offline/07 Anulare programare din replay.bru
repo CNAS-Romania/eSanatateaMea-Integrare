@@ -1,0 +1,46 @@
+meta {
+  name: 07 Anulare programare din replay
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{api}}/Appointment/{{offlineAppointmentId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  If-Match: {{offlineEtag}}
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "cancelled",
+    "cancelationReason": { "text": "{{cancelReason}}" }
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("offlineEtag")), "run 07 Mod offline / 02 Creare cu referinta proprie first");
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the appointment from the replay is cancelled", function () {
+    expect(body.status).to.equal("cancelled");
+  });
+}
+
+docs {
+  Anulează programarea creată la replay, cu `ETag`-ul primit la creare.
+}

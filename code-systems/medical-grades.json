@@ -1,0 +1,12 @@
+{
+  "id": "medical-grades",
+  "title": "Gradul medical",
+  "system": "urn:esm:internal:medical-grade",
+  "usedIn": [ "Practitioner.qualification.code" ],
+  "version": "1",
+  "values": [
+    { "code": "MEDIC", "display": "Medic", "status": "active", "since": "v1" },
+    { "code": "SPECIALIST", "display": "Medic specialist", "status": "active", "since": "v1" },
+    { "code": "PRIMAR", "display": "Medic primar", "status": "active", "since": "v1" }
+  ]
+}

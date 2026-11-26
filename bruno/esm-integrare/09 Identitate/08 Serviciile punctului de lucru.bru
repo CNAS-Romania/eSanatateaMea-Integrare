@@ -1,0 +1,39 @@
+meta {
+  name: 08 Serviciile punctului de lucru
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{api}}/HealthcareService/{{locationId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const service = esm.read(res).body;
+  const serviceCodes = (service.type || [])
+    .flatMap((type) => type.coding || [])
+    .filter((coding) => coding.system === "urn:esm:internal:service")
+    .map((coding) => coding.code);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the services of the work point in the environment", function () {
+    expect(service.resourceType).to.equal("HealthcareService");
+    expect((service.location || []).map((item) => item.reference))
+      .to.include("Location/" + bru.getEnvVar("locationId"));
+  });
+
+  test("the service in the environment is offered at the work point", function () {
+    expect(serviceCodes).to.include(bru.getEnvVar("serviceId"));
+  });
+}
+
+docs {
+  Serviciile punctului de lucru, cu același id ca punctul de lucru. `type` are serviciile (`urn:esm:internal:service`), iar
+  `specialty` specialitățile.
+}

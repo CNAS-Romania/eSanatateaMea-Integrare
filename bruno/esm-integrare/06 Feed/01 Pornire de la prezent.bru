@@ -1,0 +1,35 @@
+meta {
+  name: 01 Pornire de la prezent
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/events?cursor=now
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  bru.setVar("feedNext", esm.linkOf(esm.read(res).body, "next") || "");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is a history Bundle with a next link", function () {
+    expect(body.type).to.equal("history");
+    expect(bru.getVar("feedNext")).to.contain("cursor=");
+  });
+}
+
+docs {
+  `cursor=now` pornește de la prezent. Lotul este de obicei gol, dar are mereu legătura `next`, al cărei
+  cursor se salvează în `feedNext`.
+}

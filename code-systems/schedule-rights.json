@@ -1,0 +1,12 @@
+{
+  "id": "schedule-rights",
+  "title": "Drepturile pe Schedule",
+  "system": null,
+  "usedIn": [ "acordurile pe Schedule, date la înrolare" ],
+  "version": "1",
+  "values": [
+    { "code": "read", "display": "Citire", "status": "active", "since": "v1" },
+    { "code": "book", "display": "Hold, crearea și anularea programărilor proprii", "status": "active", "since": "v1" },
+    { "code": "slot.publish", "display": "Publicarea și retragerea ferestrelor", "status": "active", "since": "v1" }
+  ]
+}

@@ -1,0 +1,48 @@
+meta {
+  name: 01 Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{tokenUrl}}
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  client_id: {{clientId}}
+  client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+  client_assertion: {{clientAssertion}}
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const keyPath = esm.privateKeyPath(bru);
+  if (esm.skipUnless(bru, keyPath, "the private key path is not set in .env")) return;
+  bru.setVar("clientAssertion", esm.tokenRequestFields(bru, keyPath).client_assertion);
+}
+
+tests {
+  const body = require("./lib/esm.js").read(res).body;
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the answer is a bearer token with a lifetime", function () {
+    expect(body.access_token).to.be.a("string").and.not.equal("");
+    expect(String(body.token_type).toLowerCase()).to.equal("bearer");
+    expect(body.expires_in).to.be.greaterThan(0);
+  });
+}
+
+docs {
+  Cererea de token, cu un `client_assertion` semnat RS256 cu cheia privată din `.env`. Cererea nu trimite `scope`,
+  deci token-ul primește scope-urile aplicației.
+}

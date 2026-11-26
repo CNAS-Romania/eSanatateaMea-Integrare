@@ -1,0 +1,50 @@
+meta {
+  name: 05 Creare fara hold-id 422
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{api}}/Appointment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "booked",
+    "start": "{{slotStart2}}",
+    "end": "{{slotEnd2}}",
+    "slot": [ { "reference": "Slot/{{slotKey2}}" } ],
+    "participant": [
+      { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("slotKey2")), "run 02 Program si sloturi / 04 Sloturi libere first");
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code is profile-validation", function () {
+    expect(errorCode).to.equal("profile-validation");
+  });
+}
+
+docs {
+  Fără extensia `urn:esm:ext:hold-id`, eSM refuză crearea cu `422 profile-validation`.
+}

@@ -1,0 +1,87 @@
+meta {
+  name: 01 Raportare lot
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/Appointment/$informative
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{informativeKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "batch",
+    "entry": [
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "{{informativeReference}}" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeStart}}",
+          "end": "{{informativeEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (esm.skipUnless(bru, esm.isSet(bru.getEnvVar("informativePractitionerId")),
+    "fill in informativePractitionerId, informativeLocationId and informativeServiceName in the environment")) return;
+  const interval = esm.intervalOn(esm.testDay(bru), bru.getEnvVar("informativeFrom"), 30);
+  bru.setVar("informativeStart", interval.start);
+  bru.setVar("informativeEnd", interval.end);
+  bru.setVar("informativeReference", esm.newLocalBookingReference(bru.getEnvVar("bookingReferencePrefix")));
+  bru.setVar("informativeKey", bru.getVar("idemKey"));
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const entry = (esm.read(res).body.entry || [])[0] || {};
+  bru.setVar("informativeId", (entry.resource || {}).id || "");
+  bru.setVar("informativeEtag", (entry.response || {}).etag || "");
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  const entry = (body.entry || [])[0] || {};
+
+  test("status is 200 with a batch-response", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(body.type).to.equal("batch-response");
+  });
+
+  test("the entry is recorded: 201 Created, with location and ETag", function () {
+    expect(esm.entryResult(entry)).to.equal("201");
+    expect(entry.response.location).to.equal("Appointment/" + entry.resource.id);
+    expect(entry.response.etag).to.match(/^W\//);
+  });
+
+  test("the appointment keeps the clinic's own booking reference", function () {
+    expect(esm.bookingReferenceOf(entry.resource)).to.equal(bru.getVar("informativeReference"));
+  });
+}
+
+docs {
+  Lotul are o singură programare de 30 de minute, făcută în sistemul agenției la medicul informativ, în
+  ziua ferestrei de test, de la `informativeFrom`. Referința proprie este nouă la fiecare rulare, pentru că eSM nu
+  primește aceeași referință de două ori. Scriptul păstrează corpul și cheia de idempotență pentru
+  `02 Retrimitere cu aceeasi cheie`.
+}

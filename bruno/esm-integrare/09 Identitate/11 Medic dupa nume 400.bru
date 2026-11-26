@@ -1,0 +1,27 @@
+meta {
+  name: 11 Medic dupa nume 400
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{api}}/Practitioner?name=Mihnescu
+  body: none
+  auth: inherit
+}
+
+tests {
+  const { errorCode } = require("./lib/esm.js").read(res);
+
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code is unknown-search-parameter", function () {
+    expect(errorCode).to.equal("unknown-search-parameter");
+  });
+}
+
+docs {
+  Medicii nu se caută după nume. La orice parametru necunoscut, eSM răspunde `400`.
+}

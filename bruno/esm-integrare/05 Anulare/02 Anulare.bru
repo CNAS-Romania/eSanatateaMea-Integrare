@@ -1,0 +1,56 @@
+meta {
+  name: 02 Anulare
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{api}}/Appointment/{{appointmentId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  If-Match: {{etag}}
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "cancelled",
+    "cancelationReason": { "text": "{{cancelReason}}" }
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("etag")), "run 05 Anulare / 01 Citire programare first");
+  bru.setVar("etagBeforeCancel", bru.getVar("etag"));
+}
+
+script:post-response {
+  if (res.getHeader("etag")) bru.setVar("etag", res.getHeader("etag"));
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("the appointment is cancelled with the reason sent", function () {
+    expect(body.status).to.equal("cancelled");
+    expect((body.cancelationReason || {}).text).to.equal(bru.getEnvVar("cancelReason"));
+  });
+
+  test("the ETag changed", function () {
+    expect(res.getHeader("etag")).to.not.equal(bru.getVar("etagBeforeCancel"));
+  });
+}
+
+docs {
+  Anularea este o schimbare de stare: programarea rămâne, cu `status=cancelled`, și primește o versiune nouă.
+}

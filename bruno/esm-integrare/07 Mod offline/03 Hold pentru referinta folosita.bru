@@ -1,0 +1,36 @@
+meta {
+  name: 03 Hold pentru referinta folosita
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/Slot/{{slotKey3}}/$hold
+  body: none
+  auth: inherit
+}
+
+headers {
+  Idempotency-Key: {{idemKey}}
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (esm.skipUnless(bru, esm.isSet(bru.getVar("offlineAppointmentId")), "run 07 Mod offline / 02 Creare cu referinta proprie first")) return;
+  esm.skipUnless(bru, esm.isSet(bru.getVar("slotKey3")), "run 02 Program si sloturi / 04 Sloturi libere first");
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  bru.setVar("reusedHoldId", esm.parameterValue(esm.read(res).body, "holdId") || "");
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Un hold pe al treilea slot liber, pentru crearea de la pasul următor.
+}

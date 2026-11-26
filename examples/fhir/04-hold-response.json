@@ -1,0 +1,10 @@
+{
+  "resourceType": "Parameters",
+  "parameter": [ {
+    "name": "holdId",
+    "valueString": "H-01M72A9K98GV058Y370QN78BDT"
+  }, {
+    "name": "expiresAt",
+    "valueInstant": "2026-11-10T10:53:17+02:00"
+  } ]
+}

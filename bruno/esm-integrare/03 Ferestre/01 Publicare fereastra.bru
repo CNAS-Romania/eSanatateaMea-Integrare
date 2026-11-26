@@ -1,0 +1,61 @@
+meta {
+  name: 01 Publicare fereastra
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{api}}/Slot/{{windowKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Slot",
+    "id": "{{windowKey}}",
+    "extension": [
+      { "url": "urn:esm:ext:services", "valueString": "{{serviceId}}" }
+    ],
+    "schedule": { "reference": "Schedule/{{scheduleId}}" },
+    "status": "free",
+    "start": "{{windowStart}}",
+    "end": "{{windowEnd}}"
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  const published = esm.testWindow(bru, "10:00", "12:00");
+  bru.setVar("windowKey", published.key);
+  bru.setVar("windowDay", published.day);
+  bru.setVar("windowStart", published.start);
+  bru.setVar("windowEnd", published.end);
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+  const services = (body.serviceType || []).flatMap((type) => (type.coding || []).map((coding) => coding.code));
+
+  test("status is 201 for a new window or 200 for one already published", function () {
+    expect([200, 201]).to.include(res.getStatus());
+  });
+
+  test("the window id is the computed slotKey", function () {
+    expect(body.id).to.equal(bru.getVar("windowKey"));
+  });
+
+  test("the services come back as serviceType", function () {
+    expect(services).to.include(bru.getEnvVar("serviceId"));
+  });
+}
+
+docs {
+  Cheia ferestrei se calculează din codul de parafă, id-ul sălii și interval, cu orele în UTC. Dacă
+  cererea `02 Program si sloturi / 04 Sloturi libere` a rulat deja, fereastra există și răspunsul este `200`.
+}

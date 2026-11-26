@@ -1,0 +1,11 @@
+{
+  "id": "scopes",
+  "title": "Scope-urile token-ului",
+  "system": null,
+  "usedIn": [ "token de acces, câmpul scope" ],
+  "version": "1",
+  "values": [
+    { "code": "fhir.read", "display": "Citire", "status": "active", "since": "v1" },
+    { "code": "fhir.book", "display": "Programare, anulare și publicarea ferestrelor", "status": "active", "since": "v1" }
+  ]
+}

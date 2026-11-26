@@ -1,0 +1,12 @@
+{
+  "resourceType": "OperationOutcome",
+  "issue": [ {
+    "extension": [ {
+      "url": "urn:esm:error-code",
+      "valueString": "booking-reference-used"
+    } ],
+    "severity": "error",
+    "code": "processing",
+    "diagnostics": "Booking reference clinica-exemplu.CLEX-01M6GV0000000000000000001 is already in use."
+  } ]
+}

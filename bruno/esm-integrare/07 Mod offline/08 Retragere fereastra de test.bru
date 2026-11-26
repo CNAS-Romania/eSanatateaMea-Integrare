@@ -1,0 +1,27 @@
+meta {
+  name: 08 Retragere fereastra de test
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{api}}/Slot/{{windowKey}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  bru.setVar("windowKey", esm.testWindow(bru, "10:00", "12:00").key);
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Retrage fereastra de test, 10:00–12:00, după ultima cerere care o folosește. O rulare nouă o publică
+  din nou în `02 Program si sloturi / 04 Sloturi libere`.
+}

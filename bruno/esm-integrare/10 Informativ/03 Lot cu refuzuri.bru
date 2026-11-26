@@ -1,0 +1,140 @@
+meta {
+  name: 03 Lot cu refuzuri
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/Appointment/$informative
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "batch",
+    "entry": [
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "{{informativeTakenReference}}" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeStart}}",
+          "end": "{{informativeEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      },
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "{{informativeOutsideReference}}" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeOutsideStart}}",
+          "end": "{{informativeOutsideEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      },
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "{{informativeOldReference}}" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeOldStart}}",
+          "end": "{{informativeOldEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      },
+      {
+        "request": { "method": "POST", "url": "Appointment" },
+        "resource": {
+          "resourceType": "Appointment",
+          "status": "booked",
+          "identifier": [ { "system": "urn:esm:booking-reference", "value": "SHORT-7" } ],
+          "serviceType": [ { "text": "{{informativeServiceName}}" } ],
+          "start": "{{informativeLaterStart}}",
+          "end": "{{informativeLaterEnd}}",
+          "participant": [
+            { "actor": { "reference": "Practitioner/{{informativePractitionerId}}" }, "status": "accepted" },
+            { "actor": { "reference": "Location/{{informativeLocationId}}" }, "status": "accepted" },
+            { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (esm.skipUnless(bru, esm.isSet(bru.getVar("informativeId")), "run 10 Informativ / 01 Raportare lot first")) return;
+  const prefix = bru.getEnvVar("bookingReferencePrefix");
+  const day = esm.testDay(bru);
+  const outside = esm.intervalOn(day, bru.getEnvVar("informativeOutsideFrom"), 30);
+  const old = esm.intervalOn(esm.daysAgo(10), bru.getEnvVar("informativeFrom"), 30);
+  const [hours, minutes] = bru.getEnvVar("informativeFrom").split(":").map(Number);
+  const later = esm.intervalOn(day, String(hours + 1).padStart(2, "0") + ":" + String(minutes).padStart(2, "0"), 30);
+  bru.setVar("informativeTakenReference", esm.newLocalBookingReference(prefix));
+  bru.setVar("informativeOutsideReference", esm.newLocalBookingReference(prefix));
+  bru.setVar("informativeOutsideStart", outside.start);
+  bru.setVar("informativeOutsideEnd", outside.end);
+  bru.setVar("informativeOldReference", esm.newLocalBookingReference(prefix));
+  bru.setVar("informativeOldStart", old.start);
+  bru.setVar("informativeOldEnd", old.end);
+  bru.setVar("informativeLaterStart", later.start);
+  bru.setVar("informativeLaterEnd", later.end);
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200: the batch is answered even when every entry is refused", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("each entry has its own result, in the order sent", function () {
+    expect((body.entry || []).map(esm.entryResult)).to.deep.equal([
+      "409 time-taken",
+      "422 outside-working-hours",
+      "422 too-far-in-past",
+      "422 profile-validation",
+    ]);
+  });
+
+  test("every refusal code is one of code-systems/error-codes.json", function () {
+    (body.entry || []).forEach((entry) => {
+      expect(esm.publishedErrorCodes(bru)).to.include(esm.errorCodeOf(entry.response.outcome));
+    });
+  });
+}
+
+docs {
+  Patru programări, fiecare refuzată din alt motiv: același interval ca la `01` (medicul este ocupat),
+  ora din `informativeOutsideFrom` (în afara orarului), acum 10 zile (mai vechi de 7 zile) și o referință
+  proprie de 7 caractere (minimul este 8). eSM răspunde la lot cu `200`; fiecare refuz este în
+  `response.outcome` al intrării lui.
+}

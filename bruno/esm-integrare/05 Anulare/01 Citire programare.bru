@@ -1,0 +1,41 @@
+meta {
+  name: 01 Citire programare
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/Appointment/{{appointmentId}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  appointmentId: 9e5493a0-d6f1-44a3-a227-4efc6be85148
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("appointmentId")), "run 04 Rezervare / 02 Creare programare first");
+}
+
+script:post-response {
+  if (res.getHeader("etag")) bru.setVar("etag", res.getHeader("etag"));
+}
+
+tests {
+  const { body } = require("./lib/esm.js").read(res);
+  
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("the appointment is booked and the ETag matches meta.versionId", function () {
+    expect(body.status).to.equal("booked");
+    expect(res.getHeader("etag")).to.equal('W/"' + (body.meta || {}).versionId + '"');
+  });
+}
+
+docs {
+  Răspunsul are versiunea curentă în `ETag`, trimisă apoi în `If-Match` la anulare.
+}

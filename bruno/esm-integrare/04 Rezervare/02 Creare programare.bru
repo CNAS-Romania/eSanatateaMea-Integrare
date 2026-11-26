@@ -1,0 +1,82 @@
+meta {
+  name: 02 Creare programare
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/Appointment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: {{idemKey}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "extension": [
+      { "url": "urn:esm:ext:hold-id", "valueString": "{{holdId}}" }
+    ],
+    "status": "booked",
+    "serviceType": [ { "text": "{{serviceName}}" } ],
+    "start": "{{slotStart}}",
+    "end": "{{slotEnd}}",
+    "slot": [ { "reference": "Slot/{{slotKey}}" } ],
+    "participant": [
+      { "actor": { "reference": "Practitioner/{{practitionerId}}" }, "status": "accepted" },
+      { "actor": { "reference": "Location/{{locationId}}" }, "status": "accepted" },
+      { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("holdId")), "run 04 Rezervare / 01 Hold first");
+  bru.setVar("createdSince", new Date(Date.now() - 60000).toISOString().replace(/\.\d{3}Z$/, "Z"));
+}
+
+script:post-response {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  if (body.id) bru.setVar("appointmentId", body.id);
+  if (esm.bookingReferenceOf(body)) bru.setVar("bookingReference", esm.bookingReferenceOf(body));
+  if (res.getHeader("etag")) bru.setVar("etag", res.getHeader("etag"));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("the appointment is booked at the held slot's time", function () {
+    expect(body.status).to.equal("booked");
+    expect(Date.parse(body.start)).to.equal(Date.parse(bru.getVar("slotStart")));
+    expect(Date.parse(body.end)).to.equal(Date.parse(bru.getVar("slotEnd")));
+  });
+
+  test("the appointment names the held slot", function () {
+    expect((body.slot || []).map((item) => item.reference)).to.deep.equal(["Slot/" + bru.getVar("slotKey")]);
+  });
+
+  test("eSM assigned a booking-reference", function () {
+    expect(esm.bookingReferenceOf(body)).to.match(/^BR-/);
+  });
+
+  test("ETag equals meta.versionId and Location points to the appointment", function () {
+    expect(res.getHeader("etag")).to.equal('W/"' + (body.meta || {}).versionId + '"');
+    expect(res.getHeader("location")).to.contain("/api/fhir/v1/Appointment/" + body.id);
+  });
+}
+
+docs {
+  Creează programarea cu acel hold, cu pacientul identificat prin CID-ul pacientului. Răspunsul este
+  `201`, cu `ETag` și `Location`; eSM alocă referința programării (`booking-reference`).
+}

@@ -1,0 +1,14 @@
+meta {
+  name: 09 Identitate
+  seq: 9
+}
+
+docs {
+  Medicul, rolurile lui la agenții, agenția, sala și serviciile ei, citite din API-ul eSM pentru
+  parteneri. Datele de identitate sunt doar pentru citire. Pentru toate este necesar scope-ul
+  `fhir.read` și cel puțin un acord cu dreptul `read`. Lista completă este în `docs/reference.md`,
+  secțiunea „Endpoint-uri”.
+
+  Folderul pornește de la `codParafa`, `practitionerId` și `locationId` din mediu. `03 Roluri medic` salvează
+  `practitionerRoleId` și `agencyId`, iar `05 Agentie dupa id` salvează `furnizorCode`.
+}

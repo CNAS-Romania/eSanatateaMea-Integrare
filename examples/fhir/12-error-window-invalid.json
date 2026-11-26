@@ -1,0 +1,12 @@
+{
+  "resourceType": "OperationOutcome",
+  "issue": [ {
+    "extension": [ {
+      "url": "urn:esm:error-code",
+      "valueString": "window-invalid"
+    } ],
+    "severity": "error",
+    "code": "processing",
+    "diagnostics": "The window must lie inside the working schedule, 5 days a week 08:00-16:00."
+  } ]
+}

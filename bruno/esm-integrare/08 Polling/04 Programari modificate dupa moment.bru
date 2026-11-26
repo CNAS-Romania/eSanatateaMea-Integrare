@@ -1,0 +1,36 @@
+meta {
+  name: 04 Programari modificate dupa moment
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/Appointment?_lastUpdated=gt{{pollSince}}&_count=50
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  if (!esm.isSet(bru.getVar("pollSince"))) bru.setVar("pollSince", esm.isoSeconds(Date.now() - 3600000));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("with gt, no appointment was last updated at the instant itself", function () {
+    const since = Date.parse(bru.getVar("pollSince"));
+    esm.entries(body).forEach((entry) => {
+      expect(Date.parse(entry.resource.meta.lastUpdated)).to.be.above(since);
+    });
+  });
+}
+
+docs {
+  Cu `gt`, momentul din `_lastUpdated` este exclus; cu `ge`, ca la cererea 01, este inclus.
+}

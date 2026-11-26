@@ -1,0 +1,46 @@
+headers {
+  Accept: application/fhir+json
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  if (bru.isSafeMode && bru.isSafeMode()) {
+    throw new Error("Developer Mode is required: collection settings, Script, JavaScript Sandbox. "
+      + "The scripts read the private key, sign with crypto and load lib/esm.js.");
+  }
+  const esm = require("./lib/esm.js");
+  const required = ["api", "tokenUrl", "clientId", "codParafa", "practitionerId", "scheduleId",
+    "locationId", "serviceId", "serviceName", "patientCid"];
+  const unfilled = required.filter((name) => String(bru.getEnvVar(name) || "").startsWith("<"));
+  if (unfilled.length > 0) {
+    throw new Error("Environment '" + bru.getEnvName() + "' is not filled in: " + unfilled.join(", ")
+      + ". Replace the <...> markers in environments/" + bru.getEnvName() + ".bru.");
+  }
+  esm.checkSlotKeyVector();
+  bru.setVar("idemKey", esm.newIdempotencyKey());
+  bru.setVar("token", await esm.partnerToken(bru));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { errorCode } = esm.read(res);
+  if (res.getStatus() === 401) esm.forgetPartnerToken(bru);
+
+  test("an eSM error code, when present, is one of code-systems/error-codes.json", function () {
+    if (errorCode === undefined) return;
+    expect(esm.publishedErrorCodes(bru)).to.include(errorCode);
+  });
+}
+
+docs {
+  # Colecția Bruno pentru integrarea eSM
+
+  Instalarea, mediul `sandbox`, fișierul `.env` și ordinea de rulare sunt în `README.md`, lângă colecție.
+}

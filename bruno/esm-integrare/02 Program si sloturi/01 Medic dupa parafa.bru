@@ -1,0 +1,38 @@
+meta {
+  name: 01 Medic dupa parafa
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/Practitioner?identifier=urn:esm:business:cod-parafa%7C{{codParafa}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+  const practitioner = esm.entries(body)[0] || {};
+
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("one practitioner, with the stamp code asked for", function () {
+    expect(body.total).to.equal(1);
+    const codes = (practitioner.identifier || [])
+      .filter((item) => item.system === "urn:esm:business:cod-parafa")
+      .map((item) => item.value);
+    expect(codes).to.include(bru.getEnvVar("codParafa"));
+  });
+
+  test("the practitioner id is the one in the environment", function () {
+    expect(practitioner.id).to.equal(bru.getEnvVar("practitionerId"));
+  });
+}
+
+docs {
+  Căutarea cere `identifier` cu sistemul codului de parafă. Id-ul medicului se folosește la căutarea
+  Schedule-urilor.
+}

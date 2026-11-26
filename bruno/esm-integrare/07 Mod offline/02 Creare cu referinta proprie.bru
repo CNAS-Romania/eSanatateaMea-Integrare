@@ -1,0 +1,66 @@
+meta {
+  name: 02 Creare cu referinta proprie
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/Appointment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/fhir+json
+  Idempotency-Key: m2-create-{{offlineReference}}
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "extension": [
+      { "url": "urn:esm:ext:hold-id", "valueString": "{{offlineHoldId}}" }
+    ],
+    "identifier": [
+      { "system": "urn:esm:booking-reference", "value": "{{offlineReference}}" }
+    ],
+    "status": "booked",
+    "serviceType": [ { "text": "{{serviceName}}" } ],
+    "start": "{{slotStart2}}",
+    "end": "{{slotEnd2}}",
+    "slot": [ { "reference": "Slot/{{slotKey2}}" } ],
+    "participant": [
+      { "actor": { "identifier": { "system": "urn:esm:patient-cid", "value": "{{patientCid}}" } }, "status": "accepted" }
+    ]
+  }
+}
+
+script:pre-request {
+  const esm = require("./lib/esm.js");
+  esm.skipUnless(bru, esm.isSet(bru.getVar("offlineHoldId")), "run 07 Mod offline / 01 Hold la replay first");
+}
+
+script:post-response {
+  const { body } = require("./lib/esm.js").read(res);
+  if (body.id) bru.setVar("offlineAppointmentId", body.id);
+  if (res.getHeader("etag")) bru.setVar("offlineEtag", res.getHeader("etag"));
+}
+
+tests {
+  const esm = require("./lib/esm.js");
+  const { body } = esm.read(res);
+
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("the appointment keeps the local booking-reference unchanged", function () {
+    expect(esm.bookingReferenceOf(body)).to.equal(bru.getVar("offlineReference"));
+  });
+}
+
+docs {
+  La creare, referința proprie se trimite în `identifier`. Referința începe cu prefixul aplicației; fără
+  el, eSM răspunde `422 profile-validation`. Un `409 slot-taken` aici sau la pasul 01 înseamnă un
+  conflict: pacientul trebuie reprogramat.
+}
